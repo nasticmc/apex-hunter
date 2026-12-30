@@ -1,4 +1,17 @@
-# Apex Coach | Assetto Corsa (original PC edition)
+# Apex Hunter | Assetto Corsa (original PC edition)
+
+A local race engineer for the original Windows game. Run Demo.cmd to explore a synthetic session without driving. Choose one engine at a time, either the standalone app or the in-game plugin. The [installer](HISTORY.md) supports both.
+
+## Pit wall
+
+- **Live** shows current position on your learned reference line, braking markers, acceleration and traffic. Rings indicate acceleration in g. They do not represent a fixed maximum grip limit.
+- **Engineer** offers seven [drills](dynamics.md). Choose a zone in the braking model, type a corner name for that braking marker, select a training mode and apply it to the radio. Labels follow a car and layout within about 20 m of the saved marker. They are user-defined because each car can combine turns differently. The overlay and voice share the latest call.
+- **Strategy** combines fuel use, tyre wear and damage with [plugin traffic estimates](race.md). Spotter calls depend on fresh opponent positions. Check mirrors even when the engineer says clear.
+- **Replay** loads two completed laps for the same car and layout, including shared laps. Choose Load, then seek via the timeline, track map, telemetry plot or zone buttons. Traces align by distance. Positive time means the driven lap is slower. Heat colours show approximate local losses or gains and line separation. The driving advice stored with each lap belongs to the original comparison.
+- **History** groups your accepted laps into sessions. Choose a car and layout for personal records, weekly or monthly progress, and session statistics. Export a lap as JSON for a friend or import one as a comparison. See [recording and recovery](HISTORY.md) for storage and limitations.
+- **Garage** keeps setup notes by car and layout. Repeated handling patterns unlock experiments. The app never edits car setup files.
+- **Settings** controls radio verbosity, delivery and Windows speech. Enable one speech output to avoid duplicates. Windows speech uses Windows PowerShell and System.Speech in the background. Browser commands via Ask engineer require an available recognition provider, microphone permission and usually localhost. Recognition may send audio to that provider. Core coaching and data storage work offline.
+
 
 ## Assetto Corsa in-game app
 
@@ -11,7 +24,7 @@
 
 Both editions listen on **0.0.0.0:8777** by default. Open http://127.0.0.1:8777 on the gaming PC. On a phone or tablet on the same network, use the PC's Wi-Fi or Ethernet IPv4 address, for example http://192.168.1.20:8777. If the displayed address belongs to a VPN or virtual adapter, use the address listed by ipconfig for the active LAN adapter.
 
-The read-only dashboard uses unencrypted HTTP without authentication. Anyone who can reach the port can see telemetry and driver statistics. Limit Windows Firewall access to trusted private networks and avoid port forwarding. For PC-only use, set BIND to "127.0.0.1" in ApexHunter.py or launch the standalone app with `Apex.exe --bind 127.0.0.1`. The standalone port can be changed with `--port 8778`.
+HTTP is unencrypted. By default anyone who can reach the port can see telemetry, lap history, notes and driver statistics. Set the Windows environment variable `APEX_HUNTER_PASSWORD` before starting the app or game to require the username `hunter` and this password on remote devices. Use a unique password. Import, settings writes and garage edits require the local dashboard on the gaming PC. Limit Windows Firewall access to trusted private networks and avoid port forwarding. For PC-only use, set BIND to "127.0.0.1" in ApexHunter.py or launch the standalone app with `Apex.exe --bind 127.0.0.1`. The standalone port can be changed with `--port 8778`.
 
 ## Standalone edition
 
@@ -64,4 +77,10 @@ Start with a fresh flying lap. V3 uses separate v3-*.json references so your V2 
 
 ## Automated Windows builds
 
-GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** or **Apex-Hunter-AC-plugin** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
+GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Hunter-windows-x64**, **Apex-Hunter-AC-plugin** or **Apex-Hunter-installer** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
+
+### Releases
+
+A push to main builds artifacts only. For a versioned release, manually run Windows build on main with an unused release tag such as v4.0.0. Only that explicit input creates a GitHub release with the installer and both ZIP files. Leave the field blank when manually testing a development branch. The optional update check in Settings contacts GitHub for the latest public release when the page opens. Download and installation remain manual.
+
+The app is unsigned. Synthetic data, unit tests and mocked game APIs cannot validate actual game compatibility. Test a practice session before relying on any guidance in a race.

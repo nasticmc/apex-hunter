@@ -4,6 +4,13 @@ on:
     branches: [main]
   workflow_dispatch:
     inputs:
+      runner:
+        description: Windows runner
+        type: choice
+        default: windows-latest
+        options:
+          - windows-latest
+          - windows-2022
       release:
         description: 'Optional version tag on main, e.g. v4.0.0'
         type: string
@@ -14,7 +21,7 @@ permissions:
 
 jobs:
   windows:
-    runs-on: windows-latest
+    runs-on: ${{ inputs.runner == 'windows-2022' && 'windows-2022' || 'windows-latest' }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -90,7 +97,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v7
       - name: Create versioned release
         env:
           GH_TOKEN: ${{ github.token }}

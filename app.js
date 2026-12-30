@@ -23,7 +23,7 @@ function choose(id,items,selected=$(id).value){
 function route(){
  tab=location.hash.slice(1);if(!tabs.includes(tab))tab='Live'
  for(const k of tabs){$(k).hidden=k!==tab;$('tab'+k).classList.toggle('on',k===tab)}
- notify('');playing=false;put('play','Play')
+ window.scrollTo(0,0);notify('');playing=false;put('play','Play')
  if(tab==='History'||tab==='Replay')library()
  if(tab==='Garage')garage()
  if(tab==='Replay'&&A)render()
@@ -51,7 +51,7 @@ $('mic').onclick=()=>{
  const mic=new Rec();mic.lang='en-US'
  mic.onresult=e=>{
  const text=e.results[0][0].transcript.toLowerCase()
- const answer=text.includes('fuel')?$('fuel').textContent+' '+state.Plan:text.includes('gap')?state.Race.Traffic:text.includes('last lap')?state.Summary:text.includes('repeat')?state.Message:state.Focus
+ const answer=text.includes('fuel')?$('fuel').textContent+' '+state.Plan:text.includes('gap')?(state.Race.Ahead.ID?'Gap ahead '+state.Race.Ahead.Seconds.toFixed(1)+' seconds. ':'')+(state.Race.Behind.ID?'Gap behind '+state.Race.Behind.Seconds.toFixed(1)+' seconds. ':state.Race.Traffic):text.includes('last lap')?state.Summary:text.includes('repeat')?state.Message:state.Focus
  notify(answer||'Still learning');speak(answer||'Still learning')
  }
  mic.onerror=e=>notify('Microphone unavailable · '+e.error)
@@ -178,7 +178,7 @@ function labelLap(x){return (x.Best?'★ ':'')+fmt(x.Seconds)+' · '+(x.Source==
 function choices(){
  const a=recordings.find(x=>x.ID===+$('lapA').value)
  choose('lapB',[['','Solo'],...recordings.filter(x=>x.Name===a?.Name&&Math.abs(x.Length-a.Length)<2&&x.ID!==a.ID).map(x=>[x.ID,labelLap(x)])])
- if(!$('lapB').value&&$('lapB').length>1)$('lapB').selectedIndex=1
+ if(!$('lapB').value&&$('lapB').length>1){const best=recordings.find(x=>x.Best&&x.Name===a.Name&&x.ID!==a.ID);if(best)$('lapB').value=best.ID;else $('lapB').selectedIndex=1}
 }
 $('lapA').onchange=choices
 let requestID=0

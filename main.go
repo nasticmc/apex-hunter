@@ -168,7 +168,8 @@ func (c *Coach) feed(f Frame) {
 		}
 	}
 	if !c.seen || f.N != c.N || f.T < c.T-.5 {
-		if c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50 {
+		accepted := c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50
+		if accepted {
 			c.finish()
 			recordHistory(c)
 			c.Last = c.Zones
@@ -215,7 +216,7 @@ func (c *Coach) feed(f Frame) {
 		c.Zones = zones(c.ref)
 		c.train()
 		c.Training = training(c)
-		if c.seen && c.N != f.N && !c.Invalid {
+		if accepted {
 			c.lapReport()
 		}
 		c.ideal()
@@ -282,12 +283,14 @@ var mu sync.Mutex
 var c Coach
 
 func demo() {
+	path := demoTrack()
 	for n := 0; ; n++ {
 		t := 0.
 		for d := 0.; d < 2400; d += 2 {
 			angle := 2 * math.Pi * d / 2400
-			radius := 382 + float64(n%4)*.55*math.Sin(angle*8)
-			sensor := Sensors{X: radius * math.Cos(angle), Z: radius * math.Sin(angle), Fuel: 36 - 2.3*(float64(n%14)+d/2400), Total: n + 20, Grip: .99, Core: [4]float64{84, 87, 89, 90}, Compound: "Medium"}
+			p := path[int(d/2)]
+			offset := float64(n%4) * .55 * math.Sin(angle*8)
+			sensor := Sensors{X: p.X + offset*math.Cos(angle), Z: p.Z + offset*math.Sin(angle), Fuel: 36 - 2.3*(float64(n%14)+d/2400), Total: n + 20, Grip: .99, Core: [4]float64{84, 87, 89, 90}, Compound: "Medium"}
 			v, b, g := 190., 0., 1.
 			for i, m := range []float64{340, 910, 1510, 2110} {
 				if n > 0 {
