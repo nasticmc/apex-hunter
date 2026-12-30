@@ -1,12 +1,17 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Apex • Race engineer</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1013;color:#f5f7f9;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:4vw}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #343a40;padding-bottom:22px}strong{font:italic 900 26px Arial;letter-spacing:-1px}strong i,b{color:#c1fb61}button{background:#222a30;border:1px solid #445059;border-radius:24px;padding:11px 18px;color:white;cursor:pointer}button.on{background:#c1fb61;color:#121812}small,label{font:bold 12px monospace;letter-spacing:1.3px;color:#a4b1ba;text-transform:uppercase}h1{font-size:clamp(24px,4vw,40px);margin:32px 0 10px;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:22px 0}.metrics div,article{background:#181e23;padding:20px}output{display:block;font:bold clamp(25px,4vw,44px) monospace;margin-top:8px}article{border-radius:10px;margin:16px 0}#radio{border-left:4px solid #c1fb61;font-size:21px}p{margin:8px 0}#road{position:relative;background:#354049;height:8px;margin:32px 0 22px;border-radius:5px}#road i{position:absolute;background:#82909b;height:100%}#road b{position:absolute;top:-7px;height:22px;width:4px;background:#c1fb61}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}meter{width:100%;height:14px;accent-color:#bbf765}#br{accent-color:#ff856b}.loss{color:#ff987e}.row{display:grid;grid-template-columns:1fr 1fr 3fr;gap:16px;border-top:1px solid #31393e;padding:17px 0;align-items:center}.row span{color:#c3cdd4}h2{font-size:19px;margin:28px 0 16px}@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}}
+select{background:#252e35;color:white;padding:8px;border:1px solid #485662;border-radius:6px}#stint,#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0;font:18px monospace}#stats{grid-template-columns:repeat(3,1fr);margin-bottom:0}#stint div,#stats div{background:#10161a;padding:12px;border-radius:5px}.fast{color:#c1fb61}.bar{display:grid;grid-template-columns:85px auto 85px;align-items:center;margin:14px 0;font-size:14px}.bar div{height:4px;background:#37434a;position:relative}.bar i{position:absolute;width:4px;height:16px;top:-6px}.bar strong{text-align:right;font:16px monospace}#reason{color:#c3cdd4}@media(max-width:540px){#stats{grid-template-columns:1fr 1fr}#stats small{font-size:10px}}
 </style><main>
 <header><strong><i>///</i> APEX <small>Race engineer</small></strong><button id=voice>Enable voice</button></header>
 <h1 id=nameplate>Connecting…</h1><div class=line><b id=statusText></b><small id=saved></small></div>
 <div class=metrics><div><label>Speed · km/h</label><output id=speed></output></div><div><label id=lap>Lap</label><output id=timer></output></div><div><label>Reference</label><output id=best></output></div><div><label>Delta · s</label><output id=delta></output></div></div>
 <article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><section><label>Brake <meter id=br></meter></label><label>Throttle <meter id=gas></meter></label></section></article>
 <article id=radio><small>Engineer · latest call</small><p id=call></p></article>
+<article><div class=line><small>Stint · latest six clean laps</small><small id=range></small></div><div id=stint></div><small>Practice focus</small><p id=focus></p></article>
+<article><div class=line><small>Braking model</small><select id=corner aria-label="Select braking zone"></select></div>
+<p id=reason></p><div id=plot></div><div id=stats></div><div id=drill></div>
+</article>
 <div class=line><h2>Braking analysis</h2><button id=toggle>Previous lap</button></div><div id=rows></div>
 </main><script>
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v,fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0'),signed=v=>(v>0?'+':'')+v.toFixed(2)
@@ -14,6 +19,32 @@ let voice=false,seq=-1,prev=false
 function speak(s){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}
 $('voice').onclick=()=>{if(!window.speechSynthesis)return put('voice','Speech unavailable');voice=!voice;$('voice').classList.toggle('on',voice);put('voice',voice?'Mute voice':'Enable voice');if(voice)speak('Radio check.');else speechSynthesis.cancel()}
 $('toggle').onclick=()=>{prev=!prev;put('toggle',prev?'Current lap':'Previous lap')}
+function panel(s,list){
+ const laps=s.Times||[],range=Math.max(...laps)-Math.min(...laps)
+ put('range',laps.length>1?'Lap spread '+range.toFixed(2)+' s':'')
+ $('stint').innerHTML=laps.map(t=>'<div class="'+(t===Math.min(...laps)?'fast':'')+'">'+fmt(t)+'</div>').join('')||'Waiting for a complete lap'
+ put('focus',s.Focus||'Complete a clean flying lap.')
+ let select=$('corner')
+ if(select.length!==list.length)select.replaceChildren(...list.map((q,i)=>new Option('Zone '+(i+1),i)))
+ const q=list[select.selectedIndex]
+ if(!q){put('reason','No zones available.');put('plot','');put('stats','');put('drill','');return}
+ const m=q.Model
+ put('reason',m.Reason?m.Reason+' · '+m.Runs+' comparable stops':(q.Done?'At your brake application':'At reference entry speed')+' · '+Math.round(m.Entry)+' → '+Math.round(m.Target)+' km/h')
+ const cells=[]
+ if(!m.Reason){
+ const bars=[['Reference',q.Mark,'#9faeb8'],['Model',m.Predicted,'#c1fb61']]
+ if(m.Actual)bars.push(['Actual',m.Actual,'#72c6fd'])
+ const lo=Math.min(...bars.map(x=>x[1]))-10,hi=Math.max(...bars.map(x=>x[1]))+10
+ $('plot').innerHTML=bars.map(([label,x,color])=>'<div class=bar>'+label+'<div><i style="background:'+color+';left:'+100*(x-lo)/(hi-lo)+'%"></i></div><strong style="color:'+color+'">'+Math.round(x)+' m</strong></div>').join('')+'<small>Earlier ← distance from start → later</small>'
+ cells.push(['Effective decel',(m.Decel/9.80665).toFixed(2)+' g'],['Braking distance',Math.round(m.TargetD-m.Predicted)+' m'],['Stops',m.Runs])
+ }else put('plot','')
+ if(m.Runs>=3)cells.push(['Marker spread',m.Spread.toFixed(1)+' m'],['Zone time spread',m.TimeSpread.toFixed(2)+' s'],['Exit speed spread',m.ExitSpread.toFixed(1)+' km/h'])
+ if(m.Measured)cells.push(['Coasting',m.Coast.toFixed(2)+' s'],['Exit vs ref',signed(m.ExitDelta)+' km/h'])
+ const marks=m.Drill||[],width=Math.max(...marks)-Math.min(...marks)
+ put('drill',marks.length?'Last three comparable markers · '+marks.map(x=>x.toFixed(1)+' m').join(' / ')+' · '+(width<=5?'5 m target met':'Spread '+width.toFixed(1)+' m · aim for 5 m'):'Drill · brake within a 5 m window on three comparable laps.')
+ $('stats').innerHTML=cells.map(([label,value])=>'<div><small>'+label+'</small><p>'+value+'</p></div>').join('')
+}
+
 async function update(){
 try{
 const s=await(await fetch('/live',{cache:'no-store'})).json(),z=s.Zones||[]
@@ -22,7 +53,8 @@ $('br').value=s.B;$('gas').value=s.G;put('dist',Math.round(s.D)+' / '+Math.round
 $('road').innerHTML=z.map(q=>'<i style="left:'+100*q.Mark/s.Length+'%;width:'+100*(q.End-q.Mark)/s.Length+'%"></i>').join('')+'<b style="left:'+100*s.D/(s.Length||1)+'%"></b>'
 put('call',s.Message||'Complete a clean flying lap to set your reference.')
 if(seq>=0&&seq!==s.Seq&&voice&&s.Message)speak(s.Message);seq=s.Seq
-$('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
+panel(s,(prev?s.Last:z)||[])
+$('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((Math.abs(q.Offset)<.5?'On marker. ':q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
 }catch(e){put('statusText','Disconnected · check the Apex console')}
 setTimeout(update,150)}
 update()

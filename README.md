@@ -21,3 +21,17 @@ If waiting persists, confirm original AC is running on this PC in live driving m
 ## Source
 
 Go 1.24.4 or later. Run go test ./... then build with GOOS=windows GOARCH=amd64 go build -trimpath -o Apex.exe . from a POSIX shell. Linux supports --demo only. Shared memory field reference https://github.com/mdjarv/assettocorsasharedmemory
+
+## Version 2 | Braking model and consistency
+
+The original reference coaching above applies during calibration. The dashboard uses the most recent six accepted laps in this session. Your fastest reference persists, while the model recalibrates on restart or a profile change. The demo preloads three synthetic laps.
+
+Select a braking zone and compare the marker distances measured from the start line. Before the exit, the estimate uses the reference entry speed. After the exit, it uses your observed brake-onset speed. Use the Previous lap button to review a completed comparison and the model available at that time.
+
+Each zone needs three comparable stops. The target is the reference speed minimum at its recorded position. With speeds in m/s and spline distance in metres, effective deceleration is (entry speed squared − minimum speed squared) / (2 × distance). The median deceleration predicts the distance needed to reach the target from a given entry speed. This average includes braking, drag, gradients and release. It cannot predict maximum tyre grip or separate these effects. The model filters stops differing by over 12 km/h at entry, 10 km/h at minimum speed or 35 m at the minimum. It withholds a prediction when the deceleration range exceeds 25% of the median. Model-based changes are capped at 3 m later or 5 m earlier, after measurable time loss. Test in practice before using in races.
+
+Practice drill
+1. Start with the suggested focus zone. Choose a permanent trackside cue.
+2. Check the last three comparable brake positions. The target is a maximum difference of 5 m. Spread elsewhere on the dashboard means maximum minus minimum across the available sample, up to six laps.
+3. Check zone time and exit speed as well. Repeating a slow line can produce a tight spread. Coasting counts time from the reference marker to the zone end with both pedals below 5%. Some coasting is intentional.
+4. Change one thing at a time. The model cannot see nearby traffic, flags, tyre wear or setup changes. Treat distances as approximate and never as real-time braking commands.

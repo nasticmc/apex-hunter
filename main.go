@@ -31,11 +31,14 @@ type Frame struct {
 	Bad    bool
 }
 type Zone struct {
+	Model                          Model
 	Start, End, Mark, Loss, Offset float64
 	Advice                         string
 	Done                           bool
 }
 type State struct {
+	Times []float64
+	Focus string
 	Frame
 	Status, Message string
 	Best, Delta     float64
@@ -46,6 +49,7 @@ type State struct {
 }
 type Coach struct {
 	State
+	history  []Lap
 	ref, cur Lap
 	dir      string
 	seen     bool
@@ -96,6 +100,13 @@ func zones(a Lap) (out []Zone) {
 func assess(z Zone, a, b Lap) Zone {
 	z.Done = true
 	x, y := a.at(z.Start), b.at(z.Start)
+	z.Model.ExitDelta = a.at(z.End).V - b.at(z.End).V
+	z.Model.Measured = true
+	for i := len(a) - 1; i > 0 && a[i].D >= z.Mark; i-- {
+		if a[i].D <= z.End && a[i].B < .05 && a[i].G < .05 {
+			z.Model.Coast += math.Max(0, a[i].T-a[i-1].T)
+		}
+	}
 	z.Loss = a.at(z.End).T - x.T - b.at(z.End).T + y.T
 	mark := -1.
 	for _, s := range a {
@@ -144,6 +155,10 @@ func (c *Coach) feed(f Frame) {
 	if !c.seen || f.N != c.N || f.T < c.T-.5 {
 		if c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50 {
 			c.Last = c.Zones
+			c.history = append(c.history, c.cur)
+			if len(c.history) > 6 {
+				c.history = c.history[1:]
+			}
 			if !c.Demo {
 				var buf bytes.Buffer
 				buf.WriteString("distance_m,time_s,speed_kmh,brake,throttle\n")
@@ -180,6 +195,7 @@ func (c *Coach) feed(f Frame) {
 		c.Invalid = f.D > 18 || f.T > 2
 		c.hints = map[int]bool{}
 		c.Zones = zones(c.ref)
+		c.train()
 		if len(c.ref) > 0 {
 			c.Best = c.ref[len(c.ref)-1].T
 		}
@@ -210,6 +226,7 @@ func (c *Coach) feed(f Frame) {
 		}
 		if f.D >= z.End {
 			z = assess(z, c.cur, c.ref)
+			refine(&z, c.cur)
 			c.Zones[i] = z
 			if z.Loss >= .09 {
 				c.say(fmt.Sprintf("Zone %d. Lost %.2f seconds. %s", i+1, z.Loss, z.Advice))
@@ -240,7 +257,10 @@ func demo() {
 			v, b, g := 190., 0., 1.
 			for i, m := range []float64{340, 910, 1510, 2110} {
 				if n > 0 {
-					m += []float64{-20, 16, 0, -12}[i]
+					m += []float64{-8, 8, float64((n%3)-1) * 12, -4}[i] + float64(n%3)*2
+					if n%4 == 3 && i == 0 {
+						m -= 10
+					}
 				}
 				x := d - m
 				if x >= 0 && x < 240 {
@@ -250,7 +270,7 @@ func demo() {
 						g = 0
 					}
 					if n > 0 && i != 2 {
-						v -= 14
+						v -= 4
 					}
 				}
 			}
@@ -258,7 +278,7 @@ func demo() {
 			c.feed(Frame{Sample{d, t, v, b, g}, "Demo circuit / GT", 2400, n, false})
 			mu.Unlock()
 			t += 7.2 / v
-			if n > 0 {
+			if n >= 3 {
 				time.Sleep(16 * time.Millisecond)
 			}
 		}
