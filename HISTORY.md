@@ -27,3 +27,7 @@ Recording uses a bounded background queue. SQLite commits each complete lap atom
 Exported JSON contains position, controls, sensors, the car and track combination, and available zone analysis. Imports accept a full lap export up to 32 MiB and 120,000 samples with ordered telemetry. Imports receive a separate comparison entry with their own import date. Imported laps cannot set personal records or replace your driving reference. Garage notes are stored per car and layout, up to 16,000 UTF-8 bytes each.
 
 To import or edit notes, use the local dashboard at http://127.0.0.1:8777 on the gaming PC. Other clients with dashboard access can read saved laps and notes. Keep sensitive information out of notes.
+
+## Per-user standalone installer
+
+For machines without admin access, build the separate standalone-only installer with NSIS 3.11 or later. Run `makensis portable-setup.nsi` after building Apex.exe. ApexHunterPersonalSetup.exe installs to the current user's local Programs folder, creates Start menu entries and registers an uninstaller. It does not install the AC plugin. Use the plugin ZIP separately if needed. The normal GitHub workflow uses the full Inno Setup installer above.
