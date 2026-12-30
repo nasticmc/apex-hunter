@@ -22,6 +22,7 @@ import (
 )
 
 type lapSummary struct {
+	Label         string
 	ID            int64
 	Session, Name string
 	Length        float64
@@ -80,6 +81,14 @@ func openHistory(path string) (*lapArchive, error) {
 			db.Close()
 			return nil, err
 		}
+	}
+	var hasLabel int
+	if err = db.QueryRow("SELECT count(*) FROM pragma_table_info('laps') WHERE name='label'").Scan(&hasLabel); err == nil && hasLabel == 0 {
+		_, err = db.Exec("ALTER TABLE laps ADD COLUMN label TEXT NOT NULL DEFAULT ''")
+	}
+	if err != nil {
+		db.Close()
+		return nil, err
 	}
 	a := &lapArchive{db: db, pending: make(chan archivedLap, 8), done: make(chan struct{})}
 	go func() {
@@ -141,7 +150,7 @@ func (a *lapArchive) insert(l *archivedLap) error {
 	if err := gz.Close(); err != nil {
 		return err
 	}
-	result, err := a.db.Exec("INSERT INTO laps(session,name,length,number,seconds,stamp,source,trace) VALUES(?,?,?,?,?,?,?,?)", l.Session, l.Name, l.Length, l.Number, l.Seconds, l.Date.Format(time.RFC3339Nano), l.Source, buf.Bytes())
+	result, err := a.db.Exec("INSERT INTO laps(session,name,length,number,seconds,stamp,source,trace,label) VALUES(?,?,?,?,?,?,?,?,?)", l.Session, l.Name, l.Length, l.Number, l.Seconds, l.Date.Format(time.RFC3339Nano), l.Source, buf.Bytes(), l.Label)
 	if err != nil {
 		return err
 	}
@@ -150,7 +159,7 @@ func (a *lapArchive) insert(l *archivedLap) error {
 }
 
 const bestLapSQL = `source!='import' AND id=(SELECT id FROM laps b WHERE b.name=l.name AND b.source=l.source ORDER BY seconds,id LIMIT 1)`
-const summaryQuery = `SELECT id,session,name,length,number,seconds,stamp,source,` + bestLapSQL + ` FROM laps l`
+const summaryQuery = `SELECT id,session,name,length,number,seconds,stamp,source,label,` + bestLapSQL + ` FROM laps l`
 
 func (a *lapArchive) list() ([]lapSummary, error) {
 	rows, err := a.db.Query(summaryQuery + " ORDER BY id DESC")
@@ -162,7 +171,7 @@ func (a *lapArchive) list() ([]lapSummary, error) {
 	for rows.Next() {
 		var s lapSummary
 		var stamp string
-		if err = rows.Scan(&s.ID, &s.Session, &s.Name, &s.Length, &s.Number, &s.Seconds, &stamp, &s.Source, &s.Best); err != nil {
+		if err = rows.Scan(&s.ID, &s.Session, &s.Name, &s.Length, &s.Number, &s.Seconds, &stamp, &s.Source, &s.Label, &s.Best); err != nil {
 			return nil, err
 		}
 		s.Date, err = time.Parse(time.RFC3339Nano, stamp)
@@ -264,19 +273,19 @@ func (a *lapArchive) serve(w http.ResponseWriter, r *http.Request) {
 	case "/import":
 		// Rebuild metadata and zones instead of trusting the supplied driver record.
 		var input struct {
-			Name    string
-			Length  float64
-			Samples importedTrace
+			Name, Label string
+			Length      float64
+			Samples     importedTrace
 		}
 		if !historyJSON(w, r, 32<<20, &input) {
 			return
 		}
-		if !validExport(input.Name, input.Length, Lap(input.Samples)) {
+		if len(input.Label) > 160 || strings.ContainsAny(input.Label, "\r\n") || !validExport(input.Name, input.Length, Lap(input.Samples)) {
 			http.Error(w, "Expected a full Apex Hunter lap export", 400)
 			return
 		}
 		now := time.Now().UTC()
-		lap := archivedLap{lapSummary: lapSummary{Name: input.Name, Length: input.Length, Source: "import", Session: "import-" + strconv.FormatInt(now.UnixNano(), 10), Date: now, Number: 1, Seconds: input.Samples[len(input.Samples)-1].T}, Samples: Lap(input.Samples)}
+		lap := archivedLap{lapSummary: lapSummary{Name: input.Name, Label: input.Label, Length: input.Length, Source: "import", Session: "import-" + strconv.FormatInt(now.UnixNano(), 10), Date: now, Number: 1, Seconds: input.Samples[len(input.Samples)-1].T}, Samples: Lap(input.Samples)}
 		err = a.insert(&lap)
 		result = lap.lapSummary
 	}

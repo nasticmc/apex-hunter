@@ -1,5 +1,5 @@
 'use strict'
-const tabs=['Live','Engineer','Strategy','Replay','History','Garage','Settings']
+const tabs=['Live','Engineer','Strategy','Replay','Library','History','Garage','Settings']
 let tab='Live',state={},ref=[],config={},recordings=[],A,B,playing=false,cacheKey='',noteCar='',lastDraw=0
 const green='#c1fb61',blue='#77c5ff',red='#ff906d',grey='#435059'
 function notify(m){put('notice',m)}
@@ -26,6 +26,7 @@ function route(){
  window.scrollTo(0,0);notify('');playing=false;put('play','Play')
  if(tab==='History'||tab==='Replay')library()
  if(tab==='Garage')garage()
+ if(tab==='Library')references()
  if(tab==='Replay'&&A)render()
 }
 for(const t of tabs){const b=document.createElement('button');b.id='tab'+t;b.textContent=t;b.onclick=()=>location.hash=t;$('nav').append(b)}
@@ -101,13 +102,14 @@ function track(id,a,marker,b,zones){
  if(!a?.length){g.fillText('Waiting for a complete lap',12,30);return}
  let l=Infinity,r=-Infinity,t=Infinity,f=-Infinity
  for(const p of a){l=Math.min(l,p.X);r=Math.max(r,p.X);t=Math.min(t,p.Z);f=Math.max(f,p.Z)}
+ if(r-l+f-t<5){g.fillText('Position data unavailable',12,30);return}
  const scale=Math.min((w-46)/Math.max(1,r-l),(h-46)/Math.max(1,f-t))
  const xy=p=>[w/2+(p.X-(l+r)/2)*scale,h/2+(p.Z-(t+f)/2)*scale]
  const stride=Math.max(1,Math.floor(a.length/550))
  const heat=$('heat').value
  let prev=a[0],base=prev
  for(let i=stride;i<a.length;i+=stride){
- const p=a[i];let color='#85959c'
+ const p=a[i];let color='#9daeb6'
  if(id==='circuit'){
  if(heat==='Brake')color=p.B>.15?red:grey
  else if(b?.length){
@@ -120,10 +122,18 @@ function track(id,a,marker,b,zones){
  }
  }
  }
- line(g,color,...xy(prev),...xy(p),4);prev=p
+ line(g,color,...xy(prev),...xy(p),5);prev=p
  }
- for(const q of zones||[])dot(g,...xy(a[idx(a,q.Mark)]),3,'#fff')
+ for(const [i,q] of (zones||[]).entries()){
+ const [x,y]=xy(a[idx(a,q.Mark)])
+ dot(g,x,y,5,'#0c1419');dot(g,x,y,3,'#ffd370')
+ if((zones||[]).length<17){g.fillStyle='#ffd370';g.fillText('Z'+(i+1),x-8,y-11)}
+ }
  if(marker){dot(g,...xy(marker),8,'#080f12');dot(g,...xy(marker),5,green)}
+ if(id==='map'&&state.Ghost?.Valid){
+ const rival=a[idx(a,state.D-state.Ghost.DistanceDelta)]
+ dot(g,...xy(rival),5,blue)
+ }
  if(id==='circuit')$(id).onclick=e=>{
  let score=Infinity,pos=0
  for(const p of a){const [x,y]=xy(p),d=Math.hypot(x-e.offsetX,y-e.offsetY);if(d<score){score=d;pos=p.T}}
@@ -141,12 +151,14 @@ function circle(s){
 }
 function liveUpdate(s){
  state=s
+ renderGhost(s)
  const key=s.Name+'|'+s.Best+'|'+s.N
  if(key!==cacheKey){
  const changed=cacheKey.split('|')[0]!==s.Name;cacheKey=key
  api('reference').then(a=>ref=a||[])
  if(changed||!config.Mode)settings();else if(s.Zones?.length&&!config.Names?.length)settings()
  if(tab==='Garage')garage()
+ if(tab==='Library'&&changed)references()
  }
  const race=s.Race
  put('diag',(s.NativeError?'Windows speech failed · ':'')+'Telemetry age '+(s.Age>=0?s.Age+' ms':'—')+' · '+s.Status)
@@ -174,7 +186,7 @@ function liveUpdate(s){
  }
  put('setup',s.Training.Setup||'Waiting for repeatable handling evidence')
 }
-function labelLap(x){return (x.Best?'★ ':'')+fmt(x.Seconds)+' · '+(x.Source==='import'?'Imported':'Lap '+x.Number)+' · '+new Date(x.Date).toLocaleString()}
+function labelLap(x){return (x.Best?'★ ':'')+fmt(x.Seconds)+' · '+(x.Source==='import'?(x.Label||'Imported'):'Lap '+x.Number)+' · '+new Date(x.Date).toLocaleString()}
 function choices(){
  const a=recordings.find(x=>x.ID===+$('lapA').value)
  choose('lapB',[['','Solo'],...recordings.filter(x=>x.Name===a?.Name&&Math.abs(x.Length-a.Length)<2&&x.ID!==a.ID).map(x=>[x.ID,labelLap(x)])])
@@ -223,9 +235,9 @@ function sessions(){
 function historyList(){
  const laps=recordings.filter(x=>x.Name===$('combo').value&&(!$('session').value||x.Session===$('session').value))
  const root=$('laps');root.replaceChildren()
- const times=laps.map(x=>x.Seconds)
+ const times=laps.filter(x=>x.Source!=='import').map(x=>x.Seconds)
  const avg=times.reduce((s,t)=>s+t,0)/times.length
- put('reportText',laps.length?laps.length+' laps · best '+fmt(Math.min(...times))+' · average '+fmt(avg)+' · standard deviation '+Math.sqrt(times.reduce((s,t)=>s+(t-avg)**2,0)/times.length).toFixed(2)+' s':'No saved laps yet.')
+ put('reportText',times.length?times.length+' driven laps · best '+fmt(Math.min(...times))+' · average '+fmt(avg)+' · standard deviation '+Math.sqrt(times.reduce((s,t)=>s+(t-avg)**2,0)/times.length).toFixed(2)+' s':laps.length?'Imported comparisons only':'No saved laps yet.')
  for(const x of laps){
  const row=document.createElement('div'),b=document.createElement('button'),link=document.createElement('a')
  row.className='line';b.textContent='Replay';b.onclick=()=>{$('lapA').value=x.ID;choices();A=null;location.hash='Replay'}
@@ -233,7 +245,7 @@ function historyList(){
  row.append(document.createTextNode(labelLap(x)),link,b);root.append(row)
  }
  const periods=new Map()
- for(const x of laps.slice().reverse()){
+ for(const x of laps.filter(x=>x.Source!=='import').reverse()){
  const date=new Date(x.Date)
  if($('period').value==='Week')date.setUTCDate(date.getUTCDate()-(date.getUTCDay()+6)%7)
  const k=date.toISOString().slice(0,$('period').value==='Week'?10:7)
@@ -251,13 +263,91 @@ function historyList(){
 }
 $('combo').onchange=sessions;$('session').onchange=historyList;$('period').onchange=historyList
 $('refresh').onclick=()=>library()
-$('importButton').onclick=()=>$('importFile').click()
+function renderGhost(s){
+ const g=s.Ghost
+ $('ghostLive').hidden=!g.Active
+ put('mapLegend',g.Active?'Lime · car / Blue · ghost / Gold · brakes':'Lime · car / Gold · brakes')
+ $('stopGhost').disabled=!g.Active
+ put('targetName',g.Active?(g.Label||'Lap #'+g.ID)+' · '+fmt(g.Seconds):'Choose a target')
+ put('targetHint',g.Active?g.Status:'Activate a compatible lap to see a second delta and hear corner comparisons. Your personal reference stays in place.')
+ if(!g.Active)return
+ put('ghostName','Ghost · '+(g.Label||'Lap #'+g.ID)+' / '+fmt(g.Seconds))
+ fields('ghostFields',g.Valid?[['Delta',signed(g.Delta)+' s'],['Speed vs ghost',signed(g.SpeedDelta)+' km/h'],['Distance ahead',signed(g.DistanceDelta)+' m'],['Zone loss',g.Zone?signed(g.ZoneLoss)+' s':'—']]:[])
+ put('ghostHint',g.Valid&&g.Zone?'Z'+g.Zone+' · '+(g.BrakeKnown?'Brake '+signed(g.BrakeOffset)+' m · ':'')+'Exit '+signed(g.ExitDelta)+' km/h · '+g.Advice:g.Status)
+}
+function action(label,fn){
+ const b=document.createElement('button');b.textContent=label
+ b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}}
+ return b
+}
+async function setGhost(ID){
+ const g=await api('ghost',{ID})
+ renderGhost({...state,Ghost:g})
+ if(ID)location.hash='Live'
+ else notify('Ghost stopped. Personal coaching continues.')
+}
+$('stopGhost').onclick=()=>setGhost(0)
+function matches(x){return state.Name&&state.Name===x.Name&&Math.abs(state.Length-x.Length)<=2}
+async function references(){
+ const laps=await api('history')
+ const compatible=laps.filter(matches).sort((a,b)=>a.Seconds-b.Seconds)
+ const own=compatible.filter(x=>x.Source!=='import')
+ const root=$('targets');root.replaceChildren()
+ put('pairName',state.Name?state.Name+'  /  '+Math.round(state.Length)+' m · '+compatible.length+' matching laps':'Start driving to match saved laps to the active car and layout.')
+ $('refName').value=state.Name||'';$('refLength').value=state.Length||''
+ if(!compatible.length)put('targets','Drive a clean lap or import a matching reference.')
+ for(const x of compatible){
+ const row=document.createElement('div');row.className='entry'
+ const p=document.createElement('p'),bar=document.createElement('div'),time=document.createElement('strong')
+ p.textContent=(x.Label|| (x.Source==='import'?'Imported lap':x.Source==='demo'?'Demo lap '+x.Number:'Lap '+x.Number))+' · '+new Date(x.Date).toLocaleString()+(x.Best?' · Personal best':'')
+ bar.className='line';time.textContent=fmt(x.Seconds);bar.append(time)
+ if(own.length)bar.append(document.createTextNode(signed(x.Seconds-own[0].Seconds)+' s vs best'))
+ const other=own.filter(y=>y.ID!==x.ID).sort((a,b)=>b.ID-a.ID)[0]
+ if(other)bar.append(action('Compare',async()=>{
+ await library(other.ID);$('lapB').value=x.ID
+ await loadLap();location.hash='Replay'
+ }))
+ bar.append(action('Use ghost',()=>setGhost(x.ID)))
+ row.append(p,bar);root.append(row)
+ }
+ await catalogView(false)
+}
+async function catalogView(refresh){
+ const data=await api('catalog',refresh?{}:undefined)
+ $('syncCatalog').disabled=!data.Configured
+ put('syncInfo',!data.Configured?'Set APEX_HUNTER_CATALOG to a trusted HTTPS manifest to browse shared laps. Local imports work offline.':data.Updated?'Cached '+new Date(data.Updated).toLocaleString():'Sync to load available references.')
+ const root=$('community');root.replaceChildren()
+ const entries=(data.Entries||[]).filter(matches)
+ if(data.Updated&&!entries.length)put('community','No matching community laps.')
+ for(const item of entries){
+ const row=document.createElement('div');row.className='entry'
+ const p=document.createElement('p');p.textContent=item.Driver+' · '+fmt(item.Seconds)+' · '+item.Description
+ row.append(p,action('Save lap',async()=>{await api('catalog/import',{ID:item.ID});await references();notify('Saved to your reference library.')}))
+ root.append(row)
+ }
+}
+$('syncCatalog').onclick=()=>catalogView(true)
+$('reloadLibrary').onclick=()=>references()
+$('upload').onclick=()=>$('importFile').click()
+$('importButton').onclick=()=>location.hash='Library'
 $('importFile').onchange=async e=>{
  const file=e.target.files[0];if(!file)return
+ e.target.value=''
  if(file.size>32*1024*1024)return notify('Maximum import size is 32 MiB.')
- const result=await api('import',JSON.parse(await file.text()))
- await library(result.ID);$('combo').value=result.Name;$('session').value='';sessions()
- notify('Imported lap ready to compare.');e.target.value=''
+ const Label=$('refLabel').value.trim()||file.name.slice(0,55)
+ const raw=await file.text()
+ let result
+ if(/\.json$/i.test(file.name)){
+ const lap=JSON.parse(raw);lap.Label=$('refLabel').value.trim()||lap.Label||Label
+ result=await api('import',lap)
+ }else{
+ const Name=$('refName').value.trim(),Length=Number($('refLength').value)
+ if(!Name||Length<20)return notify('Enter a car, layout and length before choosing your CSV.')
+ result=await api('csv',{Name,Length,Label,CSV:raw})
+ }
+ await references()
+ put('importStatus','Saved '+fmt(result.Seconds)+' · '+result.Name)
+ notify(matches(result)?'Reference ready. Select Use ghost or Compare.':'Lap saved to History. Load its car and layout to use it live.')
 }
 let seconds=0
 function seek(t){if(A){seconds=Math.max(0,Math.min(A.Seconds,t));render()}}

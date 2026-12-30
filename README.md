@@ -1,6 +1,32 @@
-# Apex Hunter | Assetto Corsa (original PC edition)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/apex-hunter-dark.svg">
+  <img alt="Apex Hunter" src="docs/apex-hunter-light.svg" width="370">
+</picture>
 
-A local race engineer for the original Windows game. Run Demo.cmd to explore a synthetic session without driving. Choose one engine at a time, either the standalone app or the in-game plugin. The [installer](HISTORY.md) supports both.
+# Race engineer for Assetto Corsa
+
+Apex Hunter reads live telemetry on a Windows gaming PC. Compare a lap with your own best or a shared reference, review where the gap opened, and practise one change at a time. Designed for the original Assetto Corsa. The live timing, audio and opponent feeds still need validation in the game.
+
+[Installation](HISTORY.md) · [Screenshots](docs/README.md) · [Driving drills](dynamics.md) · [Race strategy](race.md) · [Ghost guide](GHOST.md)
+
+![Apex Hunter live dashboard with synthetic demo data](docs/screens/Live.png)
+
+## First drive
+
+1. Choose the standalone edition or the in-game app. Run only one engine at a time. To explore without the game, start **Demo.cmd** in the standalone package. Demo laps and notes are temporary.
+2. Open **http://127.0.0.1:8777** on the gaming PC. Select a browser or Windows voice. For live driving, leave the pits and record a complete clean flying lap.
+3. Use **Engineer** to review a zone, then try one small adjustment on a clear practice lap. Your braking model needs three comparable stops in that zone.
+
+## Compare against a shared lap
+
+1. On the gaming PC, open **Library**. The active car, circuit layout and length determine which saved laps appear.
+2. Pick a saved lap, or use **Choose JSON or CSV** to load a lap you have permission to use. For [CSV](CSV.md), confirm the exact combination and length in metres. For Apex Hunter JSON, the file supplies the combination.
+3. Choose **Compare** to review your most recent other driven lap against that target, or **Use ghost** to follow the target in Live. Positive time delta means you are behind. Blue marks the ghost's approximate progress on the reference path. **Stop ghost** clears it.
+4. For a specific pair, choose **Replay**, select both laps and press **Load**. Click a chart or map to jump to a corner. Imported laps never replace personal records.
+
+![Lap comparison in Replay](docs/screens/Replay.png)
+
+The [optional community catalogue](CATALOG.md) accepts authorised laps via a trusted HTTPS manifest. The repository includes a [contribution guide](catalog/README.md) and a synthetic test file. The production manifest starts empty. Driver labels are supplied by contributors. No professional telemetry subscription or verified professional laps are bundled.
 
 ## Pit wall
 
@@ -8,6 +34,7 @@ A local race engineer for the original Windows game. Run Demo.cmd to explore a s
 - **Engineer** offers seven [drills](dynamics.md). Choose a zone in the braking model, type a corner name for that braking marker, select a training mode and apply it to the radio. Labels follow a car and layout within about 20 m of the saved marker. They are user-defined because each car can combine turns differently. The overlay and voice share the latest call.
 - **Strategy** combines fuel use, tyre wear and damage with [plugin traffic estimates](race.md). Spotter calls depend on fresh opponent positions. Check mirrors even when the engineer says clear.
 - **Replay** loads two completed laps for the same car and layout, including shared laps. Choose Load, then seek via the timeline, track map, telemetry plot or zone buttons. Traces align by distance. Positive time means the driven lap is slower. Heat colours show approximate local losses or gains and line separation. The driving advice stored with each lap belongs to the original comparison.
+- **Library** ranks compatible reference laps and lets you select a live comparison.
 - **History** groups your accepted laps into sessions. Choose a car and layout for personal records, weekly or monthly progress, and session statistics. Export a lap as JSON for a friend or import one as a comparison. See [recording and recovery](HISTORY.md) for storage and limitations.
 - **Garage** keeps setup notes by car and layout. Repeated handling patterns unlock experiments. The app never edits car setup files.
 - **Settings** controls radio verbosity, delivery and Windows speech. Enable one speech output to avoid duplicates. Windows speech uses Windows PowerShell and System.Speech in the background. Browser commands via Ask engineer require an available recognition provider, microphone permission and usually localhost. Recognition may send audio to that provider. Core coaching and data storage work offline.
@@ -50,7 +77,7 @@ If waiting persists, confirm original AC is running on this PC in live driving m
 
 Go 1.24.4 or later. Run go test ./... then build with GOOS=windows GOARCH=amd64 go build -trimpath -o Apex.exe . from a POSIX shell. Linux supports --demo only. Shared memory field reference https://github.com/mdjarv/assettocorsasharedmemory
 
-## Version 2 | Braking model and consistency
+## Braking model and consistency
 
 The original reference coaching above applies during calibration. The dashboard uses the most recent six accepted laps in this session. Your fastest reference persists, while the model recalibrates on restart or a profile change. The demo preloads three synthetic laps.
 
@@ -64,9 +91,9 @@ Practice drill
 3. Check zone time and exit speed as well. Repeating a slow line can produce a tight spread. Coasting counts time from the reference marker to the zone end with both pedals below 5%. Some coasting is intentional.
 4. Change one thing at a time. The model cannot see nearby traffic, flags, tyre wear or setup changes. Treat distances as approximate and never as real-time braking commands.
 
-## Version 3 | Race engineer
+## Analysing a stint
 
-Start with a fresh flying lap. V3 uses separate v3-*.json references so your V2 records remain intact. The live dashboard updates in a browser. Keep the console open, enable voice and select Previous lap for an uninterrupted review. Zone labels refer to brake events in lap order.
+Current references use separate v3-*.json files so older V2 records remain intact. The live dashboard updates in a browser. Keep the console open, enable voice and select Previous lap for an uninterrupted review. Zone labels refer to brake events in lap order.
 
 - Line and brake release. Select a zone after the exit. The green and grey traces show pedal application against distance. The blue trace shows horizontal displacement from the reference, measured perpendicular to its direction at matching spline positions. The peak curvature shift approximates where the path turns most sharply. Positive means later. This can be misleading in a chicane and does not locate the kerb or the geometric apex. Trail time counts brake over 5% with absolute steering input above 0.08. Steering calibration varies by car.
 - Conditions. The model matches compound, mean core temperature within 10 °C and track grip within 2.5 percentage points. A recent compatible lap can temporarily replace the outright best as the working reference. Changed conditions can suppress marker advice. These are empirical filters. No absolute friction coefficient or optimal temperature is assumed.

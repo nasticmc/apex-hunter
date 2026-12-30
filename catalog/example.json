@@ -1,0 +1,15 @@
+{
+  "Version": 1,
+  "Entries": [
+    {
+      "ID": "example",
+      "File": "laps/example.json",
+      "SHA256": "67a7d92791838ccf912343e8809a18fb08fd93342dbbe90fb15cc3d5cbf48e21",
+      "Driver": "Example (synthetic)",
+      "Name": "catalog-example / demo",
+      "Length": 200,
+      "Seconds": 9.9,
+      "Description": "Synthetic constant-speed trace for testing catalog imports."
+    }
+  ]
+}

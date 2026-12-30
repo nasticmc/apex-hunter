@@ -56,6 +56,11 @@ jobs:
             dynamics.md
             race.md
             HISTORY.md
+            CSV.md
+            GHOST.md
+            CATALOG.md
+            catalog/
+            docs/
             THIRD_PARTY.txt
           if-no-files-found: error
           retention-days: 14
@@ -72,6 +77,11 @@ jobs:
             dynamics.md
             race.md
             HISTORY.md
+            CSV.md
+            GHOST.md
+            CATALOG.md
+            catalog/
+            docs/
             THIRD_PARTY.txt
           if-no-files-found: error
           retention-days: 14

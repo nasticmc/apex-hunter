@@ -31,6 +31,11 @@ Source: "README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "HISTORY.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "dynamics.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "race.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "CSV.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "GHOST.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "CATALOG.md"; DestDir: "{app}"; Flags: ignoreversion
+Source: "catalog\*"; DestDir: "{app}\catalog"; Flags: ignoreversion recursesubdirs
+Source: "docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 Source: "THIRD_PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "apps\python\ApexHunter\ApexHunter.py"; DestDir: "{code:PluginPath}"; Tasks: plugin; Flags: ignoreversion
 Source: "apps\python\ApexHunter\ApexHunter.exe"; DestDir: "{code:PluginPath}"; Tasks: plugin; Flags: ignoreversion

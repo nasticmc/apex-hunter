@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["Version", "Entries"],
+  "properties": {
+    "Version": {"const": 1},
+    "Entries": {
+      "type": "array", "maxItems": 5000,
+      "items": {
+        "type": "object",
+        "required": ["ID", "File", "SHA256", "Driver", "Name", "Length", "Seconds"],
+        "properties": {
+          "ID": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,96}$"},
+          "File": {"type": "string", "pattern": "^laps/[a-zA-Z0-9_-]{1,128}\\.json$"},
+          "SHA256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "Name": {"type": "string", "minLength": 1, "maxLength": 512},
+          "Driver": {"type": "string", "minLength": 1, "maxLength": 100},
+          "Description": {"type": "string", "maxLength": 500},
+          "Length": {"type": "number", "minimum": 20, "maximum": 200000},
+          "Seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 86400}
+        }
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@ var appJS []byte
 var password string
 
 func dashboard(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "POST" && (r.URL.Path == "/import" || r.URL.Path == "/settings" || r.URL.Path == "/notes")) {
+	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "POST" && (r.URL.Path == "/import" || r.URL.Path == "/settings" || r.URL.Path == "/notes" || r.URL.Path == "/ghost" || r.URL.Path == "/csv" || r.URL.Path == "/catalog" || r.URL.Path == "/catalog/import")) {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "Read only", 405)
 		return
@@ -47,7 +47,19 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Use the local dashboard on the gaming PC", 403)
 		return
 	}
-	if historyHTTP(w, r) {
+	if r.Method == "POST" && (r.URL.Path == "/csv" || r.URL.Path == "/ghost") {
+		if archive == nil {
+			http.Error(w, "History unavailable", 503)
+			return
+		}
+		if r.URL.Path == "/csv" {
+			importCSV(w, r)
+		} else {
+			selectGhost(w, r)
+		}
+		return
+	}
+	if catalogHTTP(w, r) || historyHTTP(w, r) {
 		return
 	}
 	switch r.URL.Path {
@@ -172,6 +184,6 @@ func main() {
 	} else {
 		go live()
 	}
-	server := http.Server{Handler: http.HandlerFunc(dashboard), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 5 * time.Second, IdleTimeout: 30 * time.Second}
+	server := http.Server{Handler: http.HandlerFunc(dashboard), ReadHeaderTimeout: 5 * time.Second, WriteTimeout: 40 * time.Second, IdleTimeout: 30 * time.Second}
 	panic(server.Serve(l))
 }

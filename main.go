@@ -40,6 +40,7 @@ type Zone struct {
 	Done                           bool
 }
 type State struct {
+	Ghost    GhostInfo
 	Race     RaceInfo
 	Training Training
 	Summary  string
@@ -56,6 +57,7 @@ type State struct {
 	Saved           string
 }
 type Coach struct {
+	ghost    *archivedLap
 	raceData raceTracker
 	State
 	burns            []float64
@@ -153,6 +155,7 @@ func (c *Coach) file() string {
 
 func (c *Coach) feed(f Frame) {
 	lastPacket.Store(time.Now().UnixMilli())
+	defer c.updateGhost()
 	defer c.updateRace()
 	if f.Name != c.Name || math.Abs(f.Length-c.Length) > 2 {
 		*c = Coach{dir: c.dir, State: State{Frame: f, Demo: c.Demo, Seq: c.Seq}}
