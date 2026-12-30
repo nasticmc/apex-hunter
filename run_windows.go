@@ -1,0 +1,104 @@
+package main
+
+import (
+	"encoding/binary"
+	"math"
+	"os/exec"
+	"strings"
+	"syscall"
+	"time"
+	"unicode/utf16"
+	"unsafe"
+)
+
+func open(url string) { exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start() }
+
+var mapping = syscall.NewLazyDLL("kernel32.dll").NewProc("OpenFileMappingW")
+
+type pageData []byte
+
+func readPage(name string, size int) pageData {
+	n, _ := syscall.UTF16PtrFromString("Local\\acpmf_" + name)
+	h, _, _ := mapping.Call(4, 0, uintptr(unsafe.Pointer(n)))
+	if h == 0 {
+		return nil
+	}
+	defer syscall.CloseHandle(syscall.Handle(h))
+	addr, err := syscall.MapViewOfFile(syscall.Handle(h), 4, 0, 0, uintptr(size))
+	if err != nil {
+		return nil
+	}
+	return unsafe.Slice((*byte)(unsafe.Pointer(addr)), size)
+}
+func (p pageData) close() {
+	if p != nil {
+		syscall.UnmapViewOfFile(uintptr(unsafe.Pointer(&p[0])))
+	}
+}
+func (p pageData) i(k int) int     { return int(int32(binary.LittleEndian.Uint32(p[k:]))) }
+func (p pageData) f(k int) float64 { return float64(math.Float32frombits(uint32(p.i(k)))) }
+func (p pageData) str(k int) string {
+	var a []uint16
+	for j := 0; j < 33; j++ {
+		u := binary.LittleEndian.Uint16(p[k+j*2:])
+		if u == 0 {
+			break
+		}
+		a = append(a, u)
+	}
+	return string(utf16.Decode(a))
+}
+func live() {
+	for {
+		connect()
+		mu.Lock()
+		c.Status = "Waiting for live driving"
+		c.seen = false
+		mu.Unlock()
+		time.Sleep(time.Second)
+	}
+}
+func connect() {
+	s := readPage("static", 590)
+	defer s.close()
+	g := readPage("graphics", 280)
+	defer g.close()
+	p := readPage("physics", 248)
+	defer p.close()
+	if s == nil || g == nil || p == nil {
+		return
+	}
+	tick := time.NewTicker(20 * time.Millisecond)
+	defer tick.Stop()
+	last := -1
+	changed := time.Now()
+	for range tick.C {
+		id := g.i(0)
+		if id == last {
+			if time.Since(changed) > 2*time.Second {
+				return
+			}
+			continue
+		}
+		last = id
+		changed = time.Now()
+		if g.i(4) != 2 {
+			return
+		}
+		length := s.f(520)
+		d := g.f(248) * length
+		if !(length > 20 && length < 200000 && d >= 0 && d <= length) {
+			return
+		}
+		name := strings.TrimSpace(s.str(134)+" "+s.str(524)) + " / " + s.str(68)
+		f := Frame{Sample{d, float64(g.i(140)) / 1000, p.f(28), p.f(8), p.f(4)}, name, length, g.i(132), p.i(244) > 2 || g.i(160) != 0 || g.i(276) != 0 || g.f(264) > 0}
+		if g.i(0) != id || f.T < 0 {
+			continue
+		}
+		mu.Lock()
+		if !(c.seen && c.Name == name && ((f.N == c.N && c.D > length*.9 && d < 20 && f.T > 2) || (f.N == c.N+1 && d > length-20 && f.T < 1))) {
+			c.feed(f)
+		}
+		mu.Unlock()
+	}
+}
