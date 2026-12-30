@@ -1,9 +1,24 @@
 # Apex Coach | Assetto Corsa (original PC edition)
 
+## Assetto Corsa in-game app
+
+1. Close the original Assetto Corsa and any standalone Apex instance. Extract the plugin ZIP and merge its **apps** folder into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
+2. Enable **ApexHunter** under Options → General → UI Modules, or Content Manager → Settings → Assetto Corsa → Apps. Start a driving session and select **Apex Hunter** from the right-hand app bar.
+3. The Python app launches the background telemetry engine. The overlay shows status, lap delta, fuel, the latest coaching message and a dashboard address. The engine exits with the game process. Hiding the overlay leaves the engine running. For voice, open the dashboard and click Enable voice.
+4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove only the ApexHunter app folder.
+
+## Dashboard access
+
+Both editions listen on **0.0.0.0:8777** by default. Open http://127.0.0.1:8777 on the gaming PC. On a phone or tablet on the same network, use the PC's Wi-Fi or Ethernet IPv4 address, for example http://192.168.1.20:8777. If the displayed address belongs to a VPN or virtual adapter, use the address listed by ipconfig for the active LAN adapter.
+
+The read-only dashboard uses unencrypted HTTP without authentication. Anyone who can reach the port can see telemetry and driver statistics. Limit Windows Firewall access to trusted private networks and avoid port forwarding. For PC-only use, set BIND to "127.0.0.1" in ApexHunter.py or launch the standalone app with `Apex.exe --bind 127.0.0.1`. The standalone port can be changed with `--port 8778`.
+
+## Standalone edition
+
 Extract the ZIP to a folder on your Windows x64 gaming PC. No installer, Python, game plug-in or admin access required. This is an unsigned development build.
 
 1. Run Demo.cmd for a synthetic four-zone session. The demo runs faster than real time and never saves laps. Close the console to stop.
-2. Run Apex.exe for live use. Leave the console open. The default browser opens a dashboard on this PC only. If necessary copy the address from the console into Edge or Chrome.
+2. Run Apex.exe for live use. Leave the console open. The default browser opens the local dashboard. If necessary copy the address from the console into Edge or Chrome.
 3. Select Enable voice and listen for the radio check. Use a local English browser voice if available. Keep the tab open and exempt it from sleeping tabs. Background throttling or speech availability can delay or suppress calls.
 4. Drive out of the pits, cross the line and complete a clean flying lap. On the next lap watch for the reference time, braking zones and delta. Positive seconds mean time lost. Previous lap shows the last accepted comparison. Zone numbers follow braking events, not official corner numbers.
 5. Close the console to disconnect. Completed clean laps are CSV files in %APPDATA%\ApexCoach. Pedals run from 0 to 1. JSON files hold the fastest trace per layout and car. Move the JSON files elsewhere while closed to relearn references. CSV files accumulate until you remove them.
@@ -49,4 +64,4 @@ Start with a fresh flying lap. V3 uses separate v3-*.json references so your V2 
 
 ## Automated Windows builds
 
-GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
+GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** or **Apex-Hunter-AC-plugin** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.

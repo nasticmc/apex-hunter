@@ -1,4 +1,5 @@
 package main
 
-func open(string) {}
-func live()       { panic("Use --demo on Linux") }
+func open(string)        {}
+func live()              { panic("Use --demo on Linux") }
+func watchParent(uint32) {}

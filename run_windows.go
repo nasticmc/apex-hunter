@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/binary"
 	"math"
+	"os"
 	"os/exec"
 	"strings"
 	"syscall"
@@ -101,4 +102,16 @@ func connect() {
 		}
 		mu.Unlock()
 	}
+}
+
+func watchParent(pid uint32) {
+	h, err := syscall.OpenProcess(syscall.SYNCHRONIZE, false, pid)
+	if err != nil {
+		panic(err)
+	}
+	go func() {
+		syscall.WaitForSingleObject(h, syscall.INFINITE)
+		syscall.CloseHandle(h)
+		os.Exit(0)
+	}()
 }

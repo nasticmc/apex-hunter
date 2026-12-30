@@ -33,3 +33,15 @@ jobs:
             README.md
           if-no-files-found: error
           retention-days: 14
+      - name: Build Assetto Corsa background engine
+        run: go build -trimpath -ldflags="-s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
+      - name: Upload Assetto Corsa app
+        uses: actions/upload-artifact@v6
+        with:
+          name: Apex-Hunter-AC-plugin
+          path: |
+            apps/python/ApexHunter/ApexHunter.py
+            apps/python/ApexHunter/ApexHunter.exe
+            README.md
+          if-no-files-found: error
+          retention-days: 14

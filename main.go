@@ -8,8 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"net"
-	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -309,39 +307,4 @@ func demo() {
 			}
 		}
 	}
-}
-func main() {
-	dir, _ := os.UserConfigDir()
-	c.dir = filepath.Join(dir, "ApexCoach")
-	os.MkdirAll(c.dir, 0700)
-	c.Status = "Waiting for Assetto Corsa"
-	l, err := net.Listen("tcp4", "127.0.0.1:0")
-	if err != nil {
-		panic(err)
-	}
-	url := "http://" + l.Addr().String()
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != l.Addr().String() {
-			http.Error(w, "Invalid host", 403)
-			return
-		}
-		if r.URL.Path == "/live" {
-			mu.Lock()
-			defer mu.Unlock()
-			w.Header().Set("Content-Type", "application/json")
-			json.NewEncoder(w).Encode(c.State)
-			return
-		}
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write(page)
-	})
-	c.Demo = len(os.Args) > 1 && os.Args[1] == "--demo"
-	fmt.Println("Apex Coach", url, " Close this window to stop.")
-	if c.Demo {
-		go demo()
-	} else {
-		go live()
-	}
-	open(url)
-	panic(http.Serve(l, nil))
 }
