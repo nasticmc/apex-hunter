@@ -21,7 +21,10 @@ import (
 //go:embed index.html
 var page []byte
 
-type Sample struct{ D, T, V, B, G float64 }
+type Sample struct {
+	D, T, V, B, G float64
+	Sensors
+}
 type Lap []Sample
 type Frame struct {
 	Sample
@@ -31,14 +34,17 @@ type Frame struct {
 	Bad    bool
 }
 type Zone struct {
+	Review                         Review
 	Model                          Model
 	Start, End, Mark, Loss, Offset float64
 	Advice                         string
 	Done                           bool
 }
 type State struct {
-	Times []float64
-	Focus string
+	Strategy
+	Driver Profile
+	Times  []float64
+	Focus  string
 	Frame
 	Status, Message string
 	Best, Delta     float64
@@ -49,11 +55,12 @@ type State struct {
 }
 type Coach struct {
 	State
-	history  []Lap
-	ref, cur Lap
-	dir      string
-	seen     bool
-	hints    map[int]bool
+	burns            []float64
+	history          []Lap
+	ref, cur, record Lap
+	dir              string
+	seen             bool
+	hints            map[int]bool
 }
 
 func (a Lap) at(d float64) Sample {
@@ -66,7 +73,7 @@ func (a Lap) at(d float64) Sample {
 	}
 	x, y := a[i-1], a[i]
 	k := (d - x.D) / (y.D - x.D)
-	return Sample{d, x.T + k*(y.T-x.T), x.V + k*(y.V-x.V), y.B, y.G}
+	return Sample{d, x.T + k*(y.T-x.T), x.V + k*(y.V-x.V), y.B, y.G, y.Sensors}
 }
 func zones(a Lap) (out []Zone) {
 	for i := 1; i < len(a); i++ {
@@ -138,22 +145,26 @@ func assess(z Zone, a, b Lap) Zone {
 }
 func (c *Coach) file() string {
 	h := sha256.Sum256([]byte(c.Name))
-	return filepath.Join(c.dir, hex.EncodeToString(h[:10])+".json")
+	return filepath.Join(c.dir, "v3-"+hex.EncodeToString(h[:10])+".json")
 }
 func (c *Coach) say(m string) { c.Message = m; c.Seq++ }
 func (c *Coach) feed(f Frame) {
 	if f.Name != c.Name || math.Abs(f.Length-c.Length) > 2 {
 		*c = Coach{dir: c.dir, State: State{Frame: f, Demo: c.Demo, Seq: c.Seq}}
 		if !c.Demo {
+			c.profile(false)
 			data, _ := os.ReadFile(c.file())
 			var a Lap
 			if json.Unmarshal(data, &a) == nil && len(a) > 10 && math.Abs(a[len(a)-1].D-f.Length) < 18 {
-				c.ref = a
+				if a[0].Sensors != (Sensors{}) {
+					c.record = a
+				}
 			}
 		}
 	}
 	if !c.seen || f.N != c.N || f.T < c.T-.5 {
 		if c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50 {
+			c.finish()
 			c.Last = c.Zones
 			c.history = append(c.history, c.cur)
 			if len(c.history) > 6 {
@@ -161,9 +172,9 @@ func (c *Coach) feed(f Frame) {
 			}
 			if !c.Demo {
 				var buf bytes.Buffer
-				buf.WriteString("distance_m,time_s,speed_kmh,brake,throttle\n")
+				buf.WriteString("distance_m,time_s,speed_kmh,brake,throttle,x,z,steer,fuel_l,fl_c,fr_c,rl_c,rr_c,grip\n")
 				for _, p := range c.cur {
-					fmt.Fprintf(&buf, "%.2f,%.3f,%.2f,%.3f,%.3f\n", p.D, p.T, p.V, p.B, p.G)
+					fmt.Fprintf(&buf, "%.2f,%.3f,%.2f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.2f,%.2f,%.2f,%.2f,%.3f\n", p.D, p.T, p.V, p.B, p.G, p.X, p.Z, p.Steer, p.Fuel, p.Core[0], p.Core[1], p.Core[2], p.Core[3], p.Grip)
 				}
 				label := strings.Map(func(r rune) rune {
 					if r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' {
@@ -176,10 +187,10 @@ func (c *Coach) feed(f Frame) {
 					c.Saved = "CSV write failed"
 				}
 			}
-			if len(c.ref) == 0 || c.T < c.Best {
-				c.ref = c.cur
+			if len(c.record) == 0 || c.T < c.record[len(c.record)-1].T {
+				c.record = c.cur
 				if !c.Demo {
-					data, _ := json.Marshal(c.ref)
+					data, _ := json.Marshal(c.record)
 					fn := c.file()
 					if os.WriteFile(fn+".tmp", data, 0600) != nil || os.Rename(fn+".tmp", fn) != nil {
 						c.Saved = "Reference in memory only"
@@ -194,8 +205,10 @@ func (c *Coach) feed(f Frame) {
 		c.cur = nil
 		c.Invalid = f.D > 18 || f.T > 2
 		c.hints = map[int]bool{}
+		c.selectReference(f)
 		c.Zones = zones(c.ref)
 		c.train()
+		c.ideal()
 		if len(c.ref) > 0 {
 			c.Best = c.ref[len(c.ref)-1].T
 		}
@@ -203,6 +216,7 @@ func (c *Coach) feed(f Frame) {
 		c.Invalid = true
 	}
 	c.Frame = f
+	c.strategy()
 	c.Status = "Recording"
 	if f.Bad {
 		c.Invalid = true
@@ -224,9 +238,15 @@ func (c *Coach) feed(f Frame) {
 		if z.Done {
 			continue
 		}
+		c.cue(i, z)
 		if f.D >= z.End {
 			z = assess(z, c.cur, c.ref)
 			refine(&z, c.cur)
+			z.Review = review(c.cur, c.ref, z)
+			if !compatible(c.cur.at(z.Mark), c.ref.at(z.Mark)) {
+				z.Advice = "Tyres or grip differ. Leave margin and recalibrate."
+				z.Model.Reason = "Conditions differ from reference"
+			}
 			c.Zones[i] = z
 			if z.Loss >= .09 {
 				c.say(fmt.Sprintf("Zone %d. Lost %.2f seconds. %s", i+1, z.Loss, z.Advice))
@@ -254,6 +274,9 @@ func demo() {
 	for n := 0; ; n++ {
 		t := 0.
 		for d := 0.; d < 2400; d += 2 {
+			angle := 2 * math.Pi * d / 2400
+			radius := 382 + float64(n%4)*.55*math.Sin(angle*8)
+			sensor := Sensors{X: radius * math.Cos(angle), Z: radius * math.Sin(angle), Fuel: 36 - 2.3*(float64(n%14)+d/2400), Total: n + 20, Grip: .99, Core: [4]float64{84, 87, 89, 90}, Compound: "Medium"}
 			v, b, g := 190., 0., 1.
 			for i, m := range []float64{340, 910, 1510, 2110} {
 				if n > 0 {
@@ -266,7 +289,10 @@ func demo() {
 				if x >= 0 && x < 240 {
 					v = 90 + math.Abs(x-120)*100/120
 					if x < 120 {
-						b = .84
+						b = .84 * math.Min(1, (120-x)/40)
+						if x > 70+float64(n%3)*10 {
+							sensor.Steer = .24
+						}
 						g = 0
 					}
 					if n > 0 && i != 2 {
@@ -275,7 +301,7 @@ func demo() {
 				}
 			}
 			mu.Lock()
-			c.feed(Frame{Sample{d, t, v, b, g}, "Demo circuit / GT", 2400, n, false})
+			c.feed(Frame{Sample{d, t, v, b, g, sensor}, "Demo circuit / GT", 2400, n, false})
 			mu.Unlock()
 			t += 7.2 / v
 			if n >= 3 {

@@ -2,15 +2,21 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1013;color:#f5f7f9;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:4vw}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #343a40;padding-bottom:22px}strong{font:italic 900 26px Arial;letter-spacing:-1px}strong i,b{color:#c1fb61}button{background:#222a30;border:1px solid #445059;border-radius:24px;padding:11px 18px;color:white;cursor:pointer}button.on{background:#c1fb61;color:#121812}small,label{font:bold 12px monospace;letter-spacing:1.3px;color:#a4b1ba;text-transform:uppercase}h1{font-size:clamp(24px,4vw,40px);margin:32px 0 10px;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:22px 0}.metrics div,article{background:#181e23;padding:20px}output{display:block;font:bold clamp(25px,4vw,44px) monospace;margin-top:8px}article{border-radius:10px;margin:16px 0}#radio{border-left:4px solid #c1fb61;font-size:21px}p{margin:8px 0}#road{position:relative;background:#354049;height:8px;margin:32px 0 22px;border-radius:5px}#road i{position:absolute;background:#82909b;height:100%}#road b{position:absolute;top:-7px;height:22px;width:4px;background:#c1fb61}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}meter{width:100%;height:14px;accent-color:#bbf765}#br{accent-color:#ff856b}.loss{color:#ff987e}.row{display:grid;grid-template-columns:1fr 1fr 3fr;gap:16px;border-top:1px solid #31393e;padding:17px 0;align-items:center}.row span{color:#c3cdd4}h2{font-size:19px;margin:28px 0 16px}@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}}
 select{background:#252e35;color:white;padding:8px;border:1px solid #485662;border-radius:6px}#stint,#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0;font:18px monospace}#stats{grid-template-columns:repeat(3,1fr);margin-bottom:0}#stint div,#stats div{background:#10161a;padding:12px;border-radius:5px}.fast{color:#c1fb61}.bar{display:grid;grid-template-columns:85px auto 85px;align-items:center;margin:14px 0;font-size:14px}.bar div{height:4px;background:#37434a;position:relative}.bar i{position:absolute;width:4px;height:16px;top:-6px}.bar strong{text-align:right;font:16px monospace}#reason{color:#c3cdd4}@media(max-width:540px){#stats{grid-template-columns:1fr 1fr}#stats small{font-size:10px}}
+#wheels,#habits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}#wheels p,#habits p{font:21px monospace}#habits p,#ideal{color:#c1fb61}.pair article{margin:0;min-width:0}svg{width:100%;background:#10161a;margin:8px 0 14px}#lineinfo,#plan{line-height:1.55}#lineplot{margin-top:15px}@media(max-width:760px){.pair{grid-template-columns:1fr;gap:14px}#habits{grid-template-columns:1fr 1fr}#wheels p{font-size:17px}}
 </style><main>
 <header><strong><i>///</i> APEX <small>Race engineer</small></strong><button id=voice>Enable voice</button></header>
 <h1 id=nameplate>Connecting…</h1><div class=line><b id=statusText></b><small id=saved></small></div>
 <div class=metrics><div><label>Speed · km/h</label><output id=speed></output></div><div><label id=lap>Lap</label><output id=timer></output></div><div><label>Reference</label><output id=best></output></div><div><label>Delta · s</label><output id=delta></output></div></div>
 <article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><section><label>Brake <meter id=br></meter></label><label>Throttle <meter id=gas></meter></label></section></article>
 <article id=radio><small>Engineer · latest call</small><p id=call></p></article>
-<article><div class=line><small>Stint · latest six clean laps</small><small id=range></small></div><div id=stint></div><small>Practice focus</small><p id=focus></p></article>
+<section class=pair>
+<article><small>Fuel strategy</small><h2 id=fuel></h2><p id=plan></p><small id=burn></small></article>
+<article><small id=compound>Tyre core temperatures</small><div id=wheels></div><small id=surface></small></article>
+</section>
+<article><div class=line><small>Driver profile · all combinations</small><small id=sample></small></div><div id=habits></div></article>
+<article><div class=line><small>Stint · latest six clean laps</small><small id=range></small></div><div id=stint></div><p id=ideal></p><small>Practice focus</small><p id=focus></p></article>
 <article><div class=line><small>Braking model</small><select id=corner aria-label="Select braking zone"></select></div>
-<p id=reason></p><div id=plot></div><div id=stats></div><div id=drill></div>
+<p id=reason></p><div id=plot></div><div id=stats></div><div id=drill></div><h2>Line &amp; brake release</h2><p id=lineinfo></p><div id=lineplot></div>
 </article>
 <div class=line><h2>Braking analysis</h2><button id=toggle>Previous lap</button></div><div id=rows></div>
 </main><script>
@@ -19,7 +25,31 @@ let voice=false,seq=-1,prev=false
 function speak(s){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}
 $('voice').onclick=()=>{if(!window.speechSynthesis)return put('voice','Speech unavailable');voice=!voice;$('voice').classList.toggle('on',voice);put('voice',voice?'Mute voice':'Enable voice');if(voice)speak('Radio check.');else speechSynthesis.cancel()}
 $('toggle').onclick=()=>{prev=!prev;put('toggle',prev?'Current lap':'Previous lap')}
+function race(s){
+ put('fuel',s.Fuel.toFixed(1)+' L'+(s.Burn?' · '+s.Range.toFixed(1)+' laps':''))
+ put('burn',s.Burn?s.Burn.toFixed(2)+' L / lap · '+(s.Remaining>0?s.Remaining+' laps incl. current':'open session'):'')
+ put('plan',s.Plan)
+ put('compound',(s.Compound||'Tyre')+' · core temperatures')
+ $('wheels').innerHTML=s.Core.map((v,i)=>'<div><small>'+['FL','FR','RL','RR'][i]+'</small><p>'+Math.round(v)+'°C</p></div>').join('')
+ put('surface',s.Grip?'Track grip '+(s.Grip*100).toFixed(1)+'%':'Grip unavailable')
+ put('ideal',s.Ideal?'Theoretical best '+fmt(s.Ideal)+' · '+Math.max(0,s.Best-s.Ideal).toFixed(2)+' s potential':'Theoretical best available after two clean laps')
+ const p=s.Driver
+ put('sample',p.Stops+' stops · '+p.Tracks+' car / layout pairs')
+ $('habits').innerHTML=p.Stops?[['Early braking',p.Early],['Late braking',p.Late],['Slow exit',p.Slow],['Long coast',p.LongCoast]].map(([label,n])=>'<div>'+label+'<p>'+Math.round(n*100/p.Stops)+'%</p><meter max="'+p.Stops+'" value="'+n+'"></meter></div>').join(''):'Complete a comparison lap to build your profile.'
+}
+function lines(q){
+ const r=q?.Review
+ put('lineplot','')
+ if(!r?.Valid){put('lineinfo',r?.Note||'Complete this zone to compare the driven line.');return}
+ const scale=Math.max(1,r.MaxGap)
+ function trace(i,y,k,color){
+ return '<polyline fill="none" stroke="'+color+'" stroke-width="2" vector-effect="non-scaling-stroke" points="'+r.Trace.map((p,j)=>[500*j/(r.Trace.length-1),y-k*p[i]].join(',')).join(' ')+'"/>'
+ }
+ $('lineplot').innerHTML='<small>Brake pressure · green driven / grey reference</small><svg viewBox="0 0 500 80">'+trace(2,76,70,'#a4b1ba')+trace(1,76,70,'#c1fb61')+'</svg><small>Lateral offset · blue driven / centre reference · ±'+scale.toFixed(1)+' m</small><svg viewBox="0 0 500 80"><path d="M0 40H500" stroke="#a4b1ba" stroke-dasharray="4 3"/>'+trace(0,40,36/scale,'#72c6fd')+'</svg>'
+ put('lineinfo','Brake and steering overlap '+r.Trail.toFixed(2)+' s vs '+r.RefTrail.toFixed(2)+' s · max line gap '+r.MaxGap.toFixed(1)+' m'+(r.Curve?' · peak curvature '+signed(r.PeakShift)+' m vs reference':'')+'. '+r.Note)
+}
 function panel(s,list){
+ race(s)
  const laps=s.Times||[],range=Math.max(...laps)-Math.min(...laps)
  put('range',laps.length>1?'Lap spread '+range.toFixed(2)+' s':'')
  $('stint').innerHTML=laps.map(t=>'<div class="'+(t===Math.min(...laps)?'fast':'')+'">'+fmt(t)+'</div>').join('')||'Waiting for a complete lap'
@@ -27,6 +57,7 @@ function panel(s,list){
  let select=$('corner')
  if(select.length!==list.length)select.replaceChildren(...list.map((q,i)=>new Option('Zone '+(i+1),i)))
  const q=list[select.selectedIndex]
+ lines(q)
  if(!q){put('reason','No zones available.');put('plot','');put('stats','');put('drill','');return}
  const m=q.Model
  put('reason',m.Reason?m.Reason+' · '+m.Runs+' comparable stops':(q.Done?'At your brake application':'At reference entry speed')+' · '+Math.round(m.Entry)+' → '+Math.round(m.Target)+' km/h')

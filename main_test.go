@@ -16,7 +16,7 @@ func lap(offset, loss float64) Lap {
 		if d > 250 {
 			t += loss
 		}
-		a = append(a, Sample{d, t, v, b, 0})
+		a = append(a, Sample{d, t, v, b, 0, Sensors{Grip: 1}})
 	}
 	return a
 }

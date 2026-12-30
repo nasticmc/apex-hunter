@@ -63,7 +63,7 @@ func fit(z Zone, ref Lap, history []Lap) Model {
 	base := ref.at(z.End).T - ref.at(z.Start).T
 	for _, a := range history {
 		x, y, valid := event(a, z)
-		if !valid || math.Abs(y.D-low.D) > 35 || math.Abs(x.V-entry.V) > 12 || math.Abs(y.V-low.V) > 10 {
+		if !valid || !compatible(x, entry) || math.Abs(y.D-low.D) > 35 || math.Abs(x.V-entry.V) > 12 || math.Abs(y.V-low.V) > 10 {
 			continue
 		}
 		rate := (energy(x.V) - energy(y.V)) / (y.D - x.D)
