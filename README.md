@@ -49,4 +49,4 @@ Start with a fresh flying lap. V3 uses separate v3-*.json references so your V2 
 
 ## Automated Windows builds
 
-GitHub Actions runs the tests and builds the unsigned x64 executable on Windows for each push, pull request or manual run. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
+GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
