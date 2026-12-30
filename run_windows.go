@@ -64,7 +64,7 @@ func connect() {
 	defer s.close()
 	g := readPage("graphics", 284)
 	defer g.close()
-	p := readPage("physics", 248)
+	p := readPage("physics", 308)
 	defer p.close()
 	if s == nil || g == nil || p == nil {
 		return
@@ -93,6 +93,7 @@ func connect() {
 		}
 		name := strings.TrimSpace(s.str(134)+" "+s.str(524)) + " / " + s.str(68)
 		f := Frame{Sample{d, float64(g.i(140)) / 1000, p.f(28), p.f(8), p.f(4), Sensors{X: g.f(252), Z: g.f(260), Fuel: p.f(12), Steer: p.f(24), Core: [4]float64{p.f(152), p.f(156), p.f(160), p.f(164)}, Total: g.i(172), Grip: g.f(280), Compound: g.str(176)}}, name, length, g.i(132), p.i(244) > 2 || g.i(160) != 0 || g.i(276) != 0 || g.f(264) > 0}
+		readDynamics(&f.Sensors, p, s, g)
 		if g.i(0) != id || f.T < 0 {
 			continue
 		}
@@ -114,4 +115,26 @@ func watchParent(pid uint32) {
 		syscall.CloseHandle(h)
 		os.Exit(0)
 	}()
+}
+
+// Original AC shared memory, not ACC. The physics page ends here after
+// localAngularVel[3]. Gear 0 / 1 / 2 in AC means reverse / neutral / first.
+func readDynamics(dst *Sensors, p, s, g pageData) {
+	dst.Gear = p.i(16) - 1
+	dst.RPM = p.i(20)
+	dst.MaxRPM = s.i(412)
+	dst.LatG = p.f(44)
+	dst.LongG = p.f(52)
+	dst.Yaw = p.f(300)
+	dst.Tank = s.f(416)
+	dst.InPit = g.i(160) != 0 || g.i(276) != 0
+	dst.RaceSession = g.i(8) == 2
+	for i := range dst.Damage {
+		dst.Damage[i] = p.f(224 + 4*i)
+	}
+	for i := range dst.Wear {
+		dst.Wear[i] = p.f(120 + 4*i)
+		dst.WheelSlip[i] = p.f(56 + 4*i)
+		dst.WheelKmh[i] = math.Abs(p.f(104+4*i)) * s.f(436+4*i) * 3.6
+	}
 }

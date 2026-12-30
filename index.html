@@ -1,28 +1,58 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Apex • Race engineer</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="icon" href="data:,"><title>Apex Hunter · Pit wall</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c1013;color:#f5f7f9;font:16px system-ui;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:4vw}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #343a40;padding-bottom:22px}strong{font:italic 900 26px Arial;letter-spacing:-1px}strong i,b{color:#c1fb61}button{background:#222a30;border:1px solid #445059;border-radius:24px;padding:11px 18px;color:white;cursor:pointer}button.on{background:#c1fb61;color:#121812}small,label{font:bold 12px monospace;letter-spacing:1.3px;color:#a4b1ba;text-transform:uppercase}h1{font-size:clamp(24px,4vw,40px);margin:32px 0 10px;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:22px 0}.metrics div,article{background:#181e23;padding:20px}output{display:block;font:bold clamp(25px,4vw,44px) monospace;margin-top:8px}article{border-radius:10px;margin:16px 0}#radio{border-left:4px solid #c1fb61;font-size:21px}p{margin:8px 0}#road{position:relative;background:#354049;height:8px;margin:32px 0 22px;border-radius:5px}#road i{position:absolute;background:#82909b;height:100%}#road b{position:absolute;top:-7px;height:22px;width:4px;background:#c1fb61}section{display:grid;grid-template-columns:1fr 1fr;gap:24px}meter{width:100%;height:14px;accent-color:#bbf765}#br{accent-color:#ff856b}.loss{color:#ff987e}.row{display:grid;grid-template-columns:1fr 1fr 3fr;gap:16px;border-top:1px solid #31393e;padding:17px 0;align-items:center}.row span{color:#c3cdd4}h2{font-size:19px;margin:28px 0 16px}@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr 1fr}.row span{grid-column:1/-1}}
 select{background:#252e35;color:white;padding:8px;border:1px solid #485662;border-radius:6px}#stint,#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:16px 0;font:18px monospace}#stats{grid-template-columns:repeat(3,1fr);margin-bottom:0}#stint div,#stats div{background:#10161a;padding:12px;border-radius:5px}.fast{color:#c1fb61}.bar{display:grid;grid-template-columns:85px auto 85px;align-items:center;margin:14px 0;font-size:14px}.bar div{height:4px;background:#37434a;position:relative}.bar i{position:absolute;width:4px;height:16px;top:-6px}.bar strong{text-align:right;font:16px monospace}#reason{color:#c3cdd4}@media(max-width:540px){#stats{grid-template-columns:1fr 1fr}#stats small{font-size:10px}}
 #wheels,#habits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}#wheels p,#habits p{font:21px monospace}#habits p,#ideal{color:#c1fb61}.pair article{margin:0;min-width:0}svg{width:100%;background:#10161a;margin:8px 0 14px}#lineinfo,#plan{line-height:1.55}#lineplot{margin-top:15px}@media(max-width:760px){.pair{grid-template-columns:1fr;gap:14px}#habits{grid-template-columns:1fr 1fr}#wheels p{font-size:17px}}
-</style><main>
-<header><strong><i>///</i> APEX <small>Race engineer</small></strong><button id=voice>Enable voice</button></header>
+
+main{max-width:1240px;padding:24px 4vw}header{padding-bottom:16px}body{background:#0b1013}article{border:1px solid #273139;background:#141c21}nav,.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}nav button{border:0;background:none;padding:10px 14px;font-weight:600;color:#b9c7cd}button:hover,a:hover{color:#c1fb61}button.on:hover{color:#101813}input,textarea,select{color:#eaf0f4;background:#0c1216;border:1px solid #435059;padding:10px;border-radius:6px;max-width:100%;min-width:0}input[type=range]{width:100%;padding:0;accent-color:#c1fb61}label select,label input{display:block;margin-top:6px}textarea{width:100%;font:inherit}a{color:#93cdff}h1{margin-top:16px;font-size:clamp(21px,3vw,32px)}h2{margin:14px 0}p{line-height:1.5}button,select{font-size:14px}canvas{width:100%;display:block;touch-action:pan-y}#circuit,#map{height:320px}#circle{height:210px}#graphs{height:400px}#progress{height:110px}.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}.grid>*{min-width:0}.grid article{margin:0}.grid article+article{margin-top:12px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0}.fields div{padding:12px;background:#0b1216;border-radius:6px;overflow-wrap:anywhere}.fields p{font:20px monospace}.blue{color:#77c5ff}#laps .line{border-bottom:1px solid #344149;padding:12px 0}.tools{align-items:end}#notice{color:#ffb08c}#profile{color:#bac8ce}#radio{margin:0 0 16px}.legend{font:13px monospace;color:#bcc9d2}.sub{font-size:14px;color:#afbec5}button:disabled{opacity:.45}#diag{font:12px monospace;color:#9cb2bc;margin-top:25px}#statusText{font-size:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}nav{flex-wrap:nowrap;overflow:auto}main{padding:12px}article{padding:14px}#map,#circuit{height:240px}nav button{padding:9px}header strong{font-size:21px}}
+.tools label{max-width:100%;min-width:0}.tools select{width:100%}.fields p{overflow-wrap:anywhere}#lapA,#lapB{max-width:min(340px,77vw)}#description{overflow-wrap:anywhere}</style><main>
+<header><strong><i>///</i> APEX HUNTER</strong><div class=line><button id=mic>Ask engineer</button><button id=voice>Enable voice</button></div></header>
+<nav id=nav></nav>
+<div id=notice role=status></div>
+<div id=Live>
 <h1 id=nameplate>Connecting…</h1><div class=line><b id=statusText></b><small id=saved></small></div>
 <div class=metrics><div><label>Speed · km/h</label><output id=speed></output></div><div><label id=lap>Lap</label><output id=timer></output></div><div><label>Reference</label><output id=best></output></div><div><label>Delta · s</label><output id=delta></output></div></div>
-<article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><section><label>Brake <meter id=br></meter></label><label>Throttle <meter id=gas></meter></label></section></article>
 <article id=radio><small>Engineer · latest call</small><p id=call></p></article>
-<section class=pair>
-<article><small>Fuel strategy</small><h2 id=fuel></h2><p id=plan></p><small id=burn></small></article>
-<article><small id=compound>Tyre core temperatures</small><div id=wheels></div><small id=surface></small></article>
-</section>
-<article><div class=line><small>Driver profile · all combinations</small><small id=sample></small></div><div id=habits></div></article>
+
+<div class=grid><article><div class=line><small>Track position</small><span class=legend>● Car · ▪ Brake markers</span></div><canvas id=map></canvas><p id=next></p></article>
+<div><article><div class=line><small>Grip usage</small><b id=gear></b></div><canvas id=circle></canvas><div id=gs class=legend></div></article><article><small>Traffic</small><p id=traffic></p></article></div></div>
+<article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><section><label>Brake <meter id=br></meter></label><label>Throttle <meter id=gas></meter></label></section></article>
+</div>
+<div id=Engineer hidden>
+<article><div class=line><small>Training mode</small><select id=mode><option>Adaptive</option><option>Hotlap</option><option>Consistency</option><option>Braking</option><option>Corner</option><option>Endurance</option><option>Race</option></select></div><h2 id=planmode></h2><p id=summary></p><div class=tools><label>Corner name<input maxlength=48 id=nickname placeholder="e.g. Variante Alta"></label><button id=saveMode>Apply to radio</button></div><small id=details></small></article>
 <article><div class=line><small>Stint · latest six clean laps</small><small id=range></small></div><div id=stint></div><p id=ideal></p><small>Practice focus</small><p id=focus></p></article>
 <article><div class=line><small>Braking model</small><select id=corner aria-label="Select braking zone"></select></div>
 <p id=reason></p><div id=plot></div><div id=stats></div><div id=drill></div><h2>Line &amp; brake release</h2><p id=lineinfo></p><div id=lineplot></div>
 </article>
-<div class=line><h2>Braking analysis</h2><button id=toggle>Previous lap</button></div><div id=rows></div>
+<article><small>Vehicle dynamics · selected zone</small><div class=fields id=dyn></div><p id=dynamicAdvice></p></article><div class=line><h2>Braking analysis</h2><button id=toggle>Previous lap</button></div><div id=rows></div>
+</div>
+<div id=Strategy hidden><section class=pair>
+<article><small>Fuel strategy</small><h2 id=fuel></h2><p id=plan></p><small id=burn></small></article>
+<article><small id=compound>Tyre core temperatures</small><div id=wheels></div><small id=surface></small></article>
+</section>
+<article><small>Race engineer</small><div id=opponents class=fields></div><p id=pitTips></p><p id=tyreTips></p><p id=damage></p></article></div>
+<div id=Replay hidden>
+<div class=tools><label>Driven lap<select id=lapA></select></label><label>Compare with<select id=lapB></select></label><button id=loadLap>Load</button><a id=export>Export lap</a></div>
+<p id=description></p>
+<article><div class=line><button id=play>Play</button><select id=rate aria-label="Playback speed"><option>0.5</option><option selected>1</option><option>2</option><option>4</option></select><b id=clock></b></div><input type=range min=0 max=10000 value=0 id=seek aria-label="Lap position"></article>
+<div class=grid><article><div class=line><small>Track map</small><select id=heat><option>Time loss</option><option>Brake</option><option>Line gap</option></select></div><canvas id=circuit></canvas><p id=key class=legend></p><p id=caption></p></article>
+<article><small>Telemetry · click to seek</small><canvas id=graphs></canvas><span class=legend><b>Driven</b> / <span class=blue>Comparison</span> · distance aligned</span></article></div>
+<article><small>Lap debrief</small><div id=report></div></article></div>
+<div id=History hidden>
+<div class=tools><label>Car and circuit<select id=combo></select></label><label>Session<select id=session></select></label><button id=refresh>Refresh</button><button id=importButton>Import lap</button><input type=file id=importFile hidden accept=".json"></div>
+<article><small>Progress · fastest recorded lap by period</small><select id=period><option>Week</option><option>Month</option></select><canvas id=progress></canvas><p id=trend></p></article>
+<article><small>Session report</small><p id=reportText></p><div id=laps></div></article></div>
+<div id=Garage hidden><article><div class=line><small>Driver profile · all combinations</small><small id=sample></small></div><div id=habits></div></article>
+<article><small>Setup experiment · current car</small><p id=setup></p><h2 id=car></h2><textarea id=notes rows=8 placeholder="Setup, tyre pressures and handling notes"></textarea><button id=saveNotes>Save notes</button></article></div>
+<div id=Settings hidden><article><h2>Radio</h2><div class=tools>
+<label>Frequency<select id=verbosity><option>Normal</option><option>Quiet</option><option>Detailed</option></select></label><label>Browser delivery<select id=tone><option>Calm</option><option>Neutral</option><option>Urgent</option></select></label><label>Browser voice<select id=voices></select></label>
+</div><p><input type=checkbox id=native> Speak through Windows even when the dashboard is closed</p><button id=saveRadio>Save radio</button><p class=sub>Ask engineer supports fuel, gap, last lap, where am I losing time, and repeat. Browser recognition may send audio to your browser provider. Use only if you agree.</p></article>
+<article><h2>Connection</h2><p id=connection></p><p>Set APEX_HUNTER_PASSWORD on the gaming PC before launch to protect remote access. Use the username hunter. HTTP is unencrypted. Keep this dashboard on a trusted network.</p><p>Save settings, import laps and edit notes through localhost on the gaming PC.</p><p><label><input style="display:inline" type=checkbox id=updates> Check GitHub for new public releases on startup</label></p><p id=updateStatus></p><a href="https://github.com/nasticmc/apex-hunter/releases" target=_blank rel=noopener>Check GitHub releases</a></article></div>
+<footer id=diag></footer>
 </main><script>
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v,fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0'),signed=v=>(v>0?'+':'')+v.toFixed(2)
 let voice=false,seq=-1,prev=false
-function speak(s){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}
 $('voice').onclick=()=>{if(!window.speechSynthesis)return put('voice','Speech unavailable');voice=!voice;$('voice').classList.toggle('on',voice);put('voice',voice?'Mute voice':'Enable voice');if(voice)speak('Radio check.');else speechSynthesis.cancel()}
 $('toggle').onclick=()=>{prev=!prev;put('toggle',prev?'Current lap':'Previous lap')}
 function race(s){
@@ -79,6 +109,7 @@ function panel(s,list){
 async function update(){
 try{
 const s=await(await fetch('/live',{cache:'no-store'})).json(),z=s.Zones||[]
+liveUpdate(s)
 put('nameplate',s.Name||'Assetto Corsa');put('statusText',(s.Demo?'DEMO  /  ':'')+s.Status);put('saved',s.Saved);put('lap','Lap '+(s.N+1));put('timer',fmt(s.T));put('speed',Math.round(s.V));put('best',s.Best?fmt(s.Best):'—');put('delta',s.Best&&!s.Invalid?signed(s.Delta):'—');$('delta').className=s.Delta>0?'loss':''
 $('br').value=s.B;$('gas').value=s.G;put('dist',Math.round(s.D)+' / '+Math.round(s.Length)+' m')
 $('road').innerHTML=z.map(q=>'<i style="left:'+100*q.Mark/s.Length+'%;width:'+100*(q.End-q.Mark)/s.Length+'%"></i>').join('')+'<b style="left:'+100*s.D/(s.Length||1)+'%"></b>'
@@ -86,7 +117,6 @@ put('call',s.Message||'Complete a clean flying lap to set your reference.')
 if(seq>=0&&seq!==s.Seq&&voice&&s.Message)speak(s.Message);seq=s.Seq
 panel(s,(prev?s.Last:z)||[])
 $('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((Math.abs(q.Offset)<.5?'On marker. ':q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
-}catch(e){put('statusText','Disconnected · check the Apex console')}
+}catch(e){console.error(e);put('statusText','Disconnected · check the Apex console')}
 setTimeout(update,150)}
-update()
-</script></html>
+</script><script src="/app.js"></script></html>

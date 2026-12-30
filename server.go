@@ -1,6 +1,8 @@
 package main
 
 import (
+	"crypto/subtle"
+	_ "embed"
 	"encoding/json"
 	"flag"
 	"fmt"
@@ -9,11 +11,16 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"time"
 )
 
+//go:embed app.js
+var appJS []byte
+var password string
+
 func dashboard(w http.ResponseWriter, r *http.Request) {
-	if r.Method != "GET" && r.Method != "HEAD" {
+	if r.Method != "GET" && r.Method != "HEAD" && !(r.Method == "POST" && (r.URL.Path == "/import" || r.URL.Path == "/settings" || r.URL.Path == "/notes")) {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "Read only", 405)
 		return
@@ -26,10 +33,43 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
+	remote, _, _ := net.SplitHostPort(r.RemoteAddr)
+	localOnly := net.ParseIP(remote).IsLoopback()
+	if !localOnly && password != "" {
+		user, pw, ok := r.BasicAuth()
+		if !ok || user != "hunter" || subtle.ConstantTimeCompare([]byte(pw), []byte(password)) != 1 {
+			w.Header().Set("WWW-Authenticate", `Basic realm="Apex Hunter"`)
+			http.Error(w, "Sign in required", 401)
+			return
+		}
+	}
+	if r.Method == "POST" && (!localOnly || r.Header.Get("Origin") != "http://"+r.Host || !strings.HasPrefix(r.Header.Get("Content-Type"), "application/json")) {
+		http.Error(w, "Use the local dashboard on the gaming PC", 403)
+		return
+	}
+	if historyHTTP(w, r) {
+		return
+	}
 	switch r.URL.Path {
+	case "/app.js":
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		w.Write(appJS)
+	case "/settings":
+		configure(w, r)
+	case "/reference":
+		mu.Lock()
+		a := c.ref
+		mu.Unlock()
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(a)
+
 	case "/live":
 		mu.Lock()
-		data, err := json.Marshal(c.State)
+		data, err := json.Marshal(struct {
+			State
+			Age         int64
+			NativeError bool
+		}{c.State, packetAge(), nativeFailed.Load()})
 		mu.Unlock()
 		if err != nil {
 			http.Error(w, "Telemetry unavailable", 503)
@@ -70,6 +110,9 @@ func publishHUD(path, addr, problem string) {
 		} else {
 			msg = ""
 		}
+		if c.Race.Spotter != "" && packetAge() < 500 {
+			msg = c.Race.Spotter
+		}
 		mu.Unlock()
 		if problem != "" {
 			status = "Dashboard unavailable"
@@ -86,11 +129,12 @@ func publishHUD(path, addr, problem string) {
 	}
 }
 func main() {
-	bind := flag.String("bind", "0.0.0.0", "IPv4 address for the read-only dashboard")
+	bind := flag.String("bind", "0.0.0.0", "IPv4 address for the dashboard")
 	port := flag.Int("port", 8777, "dashboard TCP port")
 	parent := flag.Uint("parent", 0, "Assetto Corsa process ID")
 	flag.BoolVar(&c.Demo, "demo", false, "synthetic telemetry")
 	flag.Parse()
+	password = os.Getenv("APEX_HUNTER_PASSWORD")
 	if net.ParseIP(*bind).To4() == nil {
 		panic("Expected an IPv4 bind address")
 	}
@@ -109,12 +153,15 @@ func main() {
 		}
 		panic(err)
 	}
+	initHistory(c.dir, c.Demo)
+	initRadio()
 	urls := addresses(*bind, l.Addr().(*net.TCPAddr).Port)
 	for _, addr := range urls {
-		fmt.Println("Apex Coach http://" + addr)
+		fmt.Println("Apex Hunter http://" + addr)
 	}
 	if *parent != 0 {
 		watchParent(uint32(*parent))
+		startRaceBridge(c.dir, *parent)
 		go publishHUD(path, urls[len(urls)-1], "")
 	} else {
 		fmt.Println("Close this window to stop.")

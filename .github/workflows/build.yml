@@ -3,6 +3,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Optional version tag on main, e.g. v4.0.0'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -19,22 +24,36 @@ jobs:
         with:
           go-version: stable
           cache: false
+      - name: Identify build
+        env:
+          TAG: ${{ inputs.release }}
+        run: |
+          if ($env:TAG) {
+            if ($env:GITHUB_REF -ne 'refs/heads/main' -or $env:TAG -notmatch '^v[0-9]+[.][0-9]+[.][0-9]+$') { throw "Expected a vX.Y.Z tag on main" }
+            "VERSION=$env:TAG" >> $env:GITHUB_ENV
+          } else {
+            "VERSION=dev-$($env:GITHUB_SHA.Substring(0,7))" >> $env:GITHUB_ENV
+          }
       - name: Run tests
         run: go test -count=1 -v ./...
-      - name: Build Apex Coach for Windows x64
-        run: go build -trimpath -ldflags="-s -w" -o Apex.exe .
+      - name: Build Apex Hunter for Windows x64
+        run: go build -trimpath -ldflags="-X main.version=$env:VERSION -s -w" -o Apex.exe .
       - name: Upload portable build
         uses: actions/upload-artifact@v6
         with:
-          name: Apex-Coach-windows-x64
+          name: Apex-Hunter-windows-x64
           path: |
             Apex.exe
             Demo.cmd
             README.md
+            dynamics.md
+            race.md
+            HISTORY.md
+            THIRD_PARTY.txt
           if-no-files-found: error
           retention-days: 14
       - name: Build Assetto Corsa background engine
-        run: go build -trimpath -ldflags="-s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
+        run: go build -trimpath -ldflags="-X main.version=$env:VERSION -s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
       - name: Upload Assetto Corsa app
         uses: actions/upload-artifact@v6
         with:
@@ -43,5 +62,41 @@ jobs:
             apps/python/ApexHunter/ApexHunter.py
             apps/python/ApexHunter/ApexHunter.exe
             README.md
+            dynamics.md
+            race.md
+            HISTORY.md
+            THIRD_PARTY.txt
           if-no-files-found: error
           retention-days: 14
+
+      - name: Compile installer
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) {
+            choco install innosetup --yes --no-progress
+          }
+          & $iscc "/DAppVersion=$env:VERSION" installer.iss
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Apex-Hunter-installer
+          path: dist/ApexHunterSetup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release != ''
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v5
+      - name: Create versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          for dir in Apex-Hunter-windows-x64 Apex-Hunter-AC-plugin; do
+            (cd "$dir" && zip -qr "../$dir.zip" .)
+          done
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes *.zip Apex-Hunter-installer/ApexHunterSetup.exe

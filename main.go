@@ -32,6 +32,7 @@ type Frame struct {
 	Bad    bool
 }
 type Zone struct {
+	Dynamics                       Dynamics
 	Review                         Review
 	Model                          Model
 	Start, End, Mark, Loss, Offset float64
@@ -39,6 +40,9 @@ type Zone struct {
 	Done                           bool
 }
 type State struct {
+	Race     RaceInfo
+	Training Training
+	Summary  string
 	Strategy
 	Driver Profile
 	Times  []float64
@@ -52,6 +56,7 @@ type State struct {
 	Saved           string
 }
 type Coach struct {
+	raceData raceTracker
 	State
 	burns            []float64
 	history          []Lap
@@ -145,8 +150,10 @@ func (c *Coach) file() string {
 	h := sha256.Sum256([]byte(c.Name))
 	return filepath.Join(c.dir, "v3-"+hex.EncodeToString(h[:10])+".json")
 }
-func (c *Coach) say(m string) { c.Message = m; c.Seq++ }
+
 func (c *Coach) feed(f Frame) {
+	lastPacket.Store(time.Now().UnixMilli())
+	defer c.updateRace()
 	if f.Name != c.Name || math.Abs(f.Length-c.Length) > 2 {
 		*c = Coach{dir: c.dir, State: State{Frame: f, Demo: c.Demo, Seq: c.Seq}}
 		if !c.Demo {
@@ -163,6 +170,7 @@ func (c *Coach) feed(f Frame) {
 	if !c.seen || f.N != c.N || f.T < c.T-.5 {
 		if c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50 {
 			c.finish()
+			recordHistory(c)
 			c.Last = c.Zones
 			c.history = append(c.history, c.cur)
 			if len(c.history) > 6 {
@@ -206,6 +214,10 @@ func (c *Coach) feed(f Frame) {
 		c.selectReference(f)
 		c.Zones = zones(c.ref)
 		c.train()
+		c.Training = training(c)
+		if c.seen && c.N != f.N && !c.Invalid {
+			c.lapReport()
+		}
 		c.ideal()
 		if len(c.ref) > 0 {
 			c.Best = c.ref[len(c.ref)-1].T
@@ -241,13 +253,14 @@ func (c *Coach) feed(f Frame) {
 			z = assess(z, c.cur, c.ref)
 			refine(&z, c.cur)
 			z.Review = review(c.cur, c.ref, z)
+			z.Dynamics = analyzeDynamics(z, c.cur, c.ref)
 			if !compatible(c.cur.at(z.Mark), c.ref.at(z.Mark)) {
 				z.Advice = "Tyres or grip differ. Leave margin and recalibrate."
 				z.Model.Reason = "Conditions differ from reference"
 			}
 			c.Zones[i] = z
 			if z.Loss >= .09 {
-				c.say(fmt.Sprintf("Zone %d. Lost %.2f seconds. %s", i+1, z.Loss, z.Advice))
+				c.feedback(i, z)
 			}
 		} else if !c.hints[i] && f.D >= z.Mark+10 && f.D < z.Mark+25 && f.V > c.ref.at(f.D).V+4 {
 			c.hints[i] = true
@@ -299,6 +312,7 @@ func demo() {
 				}
 			}
 			mu.Lock()
+			demoDynamics(&sensor, d, t, v, b, g, n)
 			c.feed(Frame{Sample{d, t, v, b, g, sensor}, "Demo circuit / GT", 2400, n, false})
 			mu.Unlock()
 			t += 7.2 / v

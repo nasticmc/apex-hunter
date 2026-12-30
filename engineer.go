@@ -9,6 +9,13 @@ import (
 )
 
 type Sensors struct {
+	Gear, RPM, MaxRPM       int
+	LatG, LongG, Yaw        float64
+	WheelSlip, WheelKmh     [4]float64
+	Damage                  [5]float64
+	Wear                    [4]float64
+	Tank                    float64
+	InPit, RaceSession      bool
 	X, Z, Steer, Fuel, Grip float64
 	Core                    [4]float64
 	Total                   int

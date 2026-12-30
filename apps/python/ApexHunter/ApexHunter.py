@@ -1,5 +1,6 @@
 # Assetto Corsa embedded Python 3.3
 import ac
+import acsys
 import os
 import time
 
@@ -7,6 +8,9 @@ BIND = "0.0.0.0"
 PORT = 8777
 ROOT = os.path.dirname(os.path.abspath(__file__))
 HUD = os.path.join(os.environ["APPDATA"], "ApexCoach", "hud-%d.txt" % os.getpid())
+TRAFFIC = os.path.join(os.environ["APPDATA"], "ApexCoach", "traffic-%d.txt" % os.getpid())
+traffic_elapsed = 0
+traffic_warned = False
 labels = []
 elapsed = 0
 started = False
@@ -24,8 +28,9 @@ def acMain(ac_version):
     ac.setText(labels[0], "Starting Apex Hunter...")
     exe = os.path.join(ROOT, "ApexHunter.exe")
     try:
-        if os.path.exists(HUD):
-            os.remove(HUD)
+        for path in (HUD, TRAFFIC):
+            if os.path.exists(path):
+                os.remove(path)
         os.spawnv(os.P_NOWAIT, exe, ['"' + exe + '"', '--parent', str(os.getpid()),
                                     '--bind', BIND, '--port', str(PORT)])
         started = True
@@ -35,8 +40,40 @@ def acMain(ac_version):
     return "ApexHunter"
 
 
+def send_traffic():
+    # Capture all positions at once so the engine never mixes different frames.
+    read = ac.getCarState
+    cs = acsys.CS
+    fl = read(0, cs.TyreContactPoint, acsys.WHEELS.FL)
+    fr = read(0, cs.TyreContactPoint, acsys.WHEELS.FR)
+    x, y, z = read(0, cs.WorldPosition)
+    rows = ["%.6f %.4f %.4f %.4f %.4f %.4f %.8f" %
+            (time.time(), x, y, z, fr[0] - fl[0], fr[2] - fl[2],
+             read(0, cs.NormalizedSplinePosition))]
+    connected = getattr(ac, "isConnected", None)
+    in_pit = getattr(ac, "isCarInPit", None)
+    for car in range(1, min(256, ac.getCarsCount())):
+        if (connected and not connected(car)) or (in_pit and in_pit(car)):
+            continue
+        ox, oy, oz = read(car, cs.WorldPosition)
+        rows.append("%d %.4f %.4f %.4f %.8f" %
+                    (car, ox, oy, oz, read(car, cs.NormalizedSplinePosition)))
+    with open(TRAFFIC + ".tmp", "w") as output:
+        output.write("\n".join(rows))
+    os.replace(TRAFFIC + ".tmp", TRAFFIC)
+
+
 def acUpdate(deltaT):
-    global elapsed
+    global elapsed, traffic_elapsed, traffic_warned
+    traffic_elapsed += deltaT
+    if started and traffic_elapsed >= 0.1:
+        traffic_elapsed = 0
+        try:
+            send_traffic()
+        except Exception as error:
+            if not traffic_warned:
+                ac.log("Apex Hunter opponent feed: " + str(error))
+                traffic_warned = True
     elapsed += deltaT
     if not started or elapsed < 0.25:
         return
