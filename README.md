@@ -46,3 +46,7 @@ Start with a fresh flying lap. V3 uses separate v3-*.json references so your V2 
 - Voice. After losing at least 0.09 s in a zone on the previous accepted lap, expect a brief cue about 4–5 seconds before the marker if speed and spacing allow. The estimate uses current speed. Audio may be interrupted by newer calls.
 - Fuel. The median of up to five recent clean lap burns gives remaining range. For a known lap count the plan allows one reserve lap and counts the unfinished portion of this lap. Fuel to add is the total shortfall. Account for tank capacity, additional stops, mandatory windows, timed races and changing pace yourself. Check the simulator before committing to a strategy.
 - Profile. Percentages cover comparison stops across all car and layout combinations saved locally in driver.json. Early and late mean over 6 m from reference, slow exit means over 4 km/h slower and long coast means over 0.3 s. Categories overlap. Move driver.json out of the folder with Apex closed to reset.
+
+## Automated Windows builds
+
+GitHub Actions runs the tests and builds the unsigned x64 executable on Windows for each push, pull request or manual run. Open **Actions → Windows build**, choose a successful run and download **Apex-Coach-windows-x64** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
