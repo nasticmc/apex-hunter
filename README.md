@@ -13,7 +13,7 @@ Apex Hunter reads live telemetry on a Windows gaming PC. Compare a lap with your
 
 ## First drive
 
-1. Choose the standalone edition or the in-game app. Run only one engine at a time. To explore without the game, start **Demo.cmd** in the standalone package. Demo laps and notes are temporary.
+1. [Install the plugin](#assetto-corsa-in-game-app) and start a session. Assetto Corsa starts the telemetry engine automatically.
 2. Open **http://127.0.0.1:8777** on the gaming PC. Select a browser or Windows voice. For live driving, leave the pits and record a complete clean flying lap.
 3. Use **Engineer** to review a zone, then try one small adjustment on a clear practice lap. Your braking model needs three comparable stops in that zone.
 
@@ -42,7 +42,7 @@ The [optional community catalogue](CATALOG.md) accepts authorised laps via a tru
 
 ## Assetto Corsa in-game app
 
-1. Close the original Assetto Corsa and any standalone Apex instance. Extract the plugin ZIP and merge its **apps** and **content** folders into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
+1. Close the original Assetto Corsa and any previous Apex Hunter instance. Extract the plugin ZIP and merge its **apps** and **content** folders into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
 2. Enable **ApexHunter** under Options → General → UI Modules, or Content Manager → Settings → Assetto Corsa → Apps. Start a driving session and select **Apex Hunter** from the right-hand app bar.
 3. The Python app launches the background telemetry engine. The overlay shows status, lap delta, fuel, the latest coaching message and a dashboard address. The engine exits with the game process. Hiding the overlay leaves the engine running. For voice, open the dashboard and click Enable voice.
 4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove the ApexHunter app folder and its ON/OFF icons in `content/gui/icons` (Apex Hunter, AH Car, AH Laps, AH Pedals and AH Radar).
@@ -65,19 +65,15 @@ Open each window independently from the right-hand app bar. Drag the header to p
 
 ## Dashboard access
 
-Both editions listen on **0.0.0.0:8777** by default. Open http://127.0.0.1:8777 on the gaming PC. On a phone or tablet on the same network, use the PC's Wi-Fi or Ethernet IPv4 address, for example http://192.168.1.20:8777. If the displayed address belongs to a VPN or virtual adapter, use the address listed by ipconfig for the active LAN adapter.
+The plugin listens on **0.0.0.0:8777** by default. Open http://127.0.0.1:8777 on the gaming PC. On a phone or tablet on the same network, use the PC's Wi-Fi or Ethernet IPv4 address, for example http://192.168.1.20:8777. If the displayed address belongs to a VPN or virtual adapter, use the address listed by ipconfig for the active LAN adapter.
 
-HTTP is unencrypted. By default anyone who can reach the port can see telemetry, lap history, notes and driver statistics. Set the Windows environment variable `APEX_HUNTER_PASSWORD` before starting the app or game to require the username `hunter` and this password on remote devices. Use a unique password. Import, settings writes and garage edits require the local dashboard on the gaming PC. Limit Windows Firewall access to trusted private networks and avoid port forwarding. For PC-only use, set BIND to "127.0.0.1" in ApexHunter.py or launch the standalone app with `Apex.exe --bind 127.0.0.1`. The standalone port can be changed with `--port 8778`.
+HTTP is unencrypted. By default anyone who can reach the port can see telemetry, lap history, notes and driver statistics. Set the Windows environment variable `APEX_HUNTER_PASSWORD` before starting the app or game to require the username `hunter` and this password on remote devices. Use a unique password. Import, settings writes and garage edits require the local dashboard on the gaming PC. Limit Windows Firewall access to trusted private networks and avoid port forwarding. For PC-only use, set BIND to "127.0.0.1" in ApexHunter.py. Change PORT in the same file to use another port. Restart the game after editing.
 
-## Standalone edition
+## Driving with the plugin
 
-Extract the ZIP to a folder on your Windows x64 gaming PC. No installer, Python, game plug-in or admin access required. This is an unsigned development build.
-
-1. Run Demo.cmd for a synthetic four-zone session. The demo runs faster than real time and never saves laps. Close the console to stop.
-2. Run Apex.exe for live use. Leave the console open. The default browser opens the local dashboard. If necessary copy the address from the console into Edge or Chrome.
-3. Select Enable voice and listen for the radio check. Use a local English browser voice if available. Keep the tab open and exempt it from sleeping tabs. Background throttling or speech availability can delay or suppress calls.
-4. Drive out of the pits, cross the line and complete a clean flying lap. On the next lap watch for the reference time, braking zones and delta. Positive seconds mean time lost. Previous lap shows the last accepted comparison. Zone numbers follow braking events, not official corner numbers.
-5. Close the console to disconnect. Completed clean laps are CSV files in %APPDATA%\ApexCoach. Pedals run from 0 to 1. JSON files hold the fastest trace per layout and car. Move the JSON files elsewhere while closed to relearn references. CSV files accumulate until you remove them.
+1. Enable voice and listen for the radio check. If using browser speech, keep the tab open and exempt it from sleeping tabs.
+2. After a clean flying lap, watch for the reference time, braking zones and delta. Positive seconds mean time lost. Previous lap shows the last accepted comparison. Zone numbers follow braking events.
+3. Exit Assetto Corsa to stop the engine. Clean laps are saved as CSV files in `%APPDATA%\ApexCoach`. Pedals run from 0 to 1. JSON files hold the fastest trace per layout and car. Move the reference files elsewhere while closed to relearn references.
 
 ## What the advice means
 
@@ -91,7 +87,18 @@ If waiting persists, confirm original AC is running on this PC in live driving m
 
 ## Source
 
-Go 1.24.4 or later. Run go test ./... then build with GOOS=windows GOARCH=amd64 go build -trimpath -o Apex.exe . from a POSIX shell. Linux supports --demo only. Shared memory field reference https://github.com/mdjarv/assettocorsasharedmemory
+With Go 1.24.4 or later and Python 3, run these commands from the repository root in a POSIX shell.
+
+```sh
+go test ./...
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
+python3 tools/stage_plugin.py
+(cd dist/Apex-Hunter-AC-plugin && zip -qr ../Apex-Hunter-AC-plugin.zip apps content)
+```
+
+For a synthetic dashboard session without Assetto Corsa, run `go run . --demo` from source. Demo laps and notes are temporary.
+
+Shared memory field reference https://github.com/mdjarv/assettocorsasharedmemory
 
 ## Braking model and consistency
 
@@ -109,7 +116,7 @@ Practice drill
 
 ## Analysing a stint
 
-Current references use separate v3-*.json files so older V2 records remain intact. The live dashboard updates in a browser. Keep the console open, enable voice and select Previous lap for an uninterrupted review. Zone labels refer to brake events in lap order.
+Current references use separate v3-*.json files so older V2 records remain intact. The live dashboard updates in a browser. Keep the game running, enable voice and select Previous lap for an uninterrupted review. Zone labels refer to brake events in lap order.
 
 - Line and brake release. Select a zone after the exit. The green and grey traces show pedal application against distance. The blue trace shows horizontal displacement from the reference, measured perpendicular to its direction at matching spline positions. The peak curvature shift approximates where the path turns most sharply. Positive means later. This can be misleading in a chicane and does not locate the kerb or the geometric apex. Trail time counts brake over 5% with absolute steering input above 0.08. Steering calibration varies by car.
 - Conditions. The model matches compound, mean core temperature within 10 °C and track grip within 2.5 percentage points. A recent compatible lap can temporarily replace the outright best as the working reference. Changed conditions can suppress marker advice. These are empirical filters. No absolute friction coefficient or optimal temperature is assumed.
@@ -120,10 +127,10 @@ Current references use separate v3-*.json files so older V2 records remain intac
 
 ## Automated Windows builds
 
-GitHub Actions runs the tests and builds the unsigned x64 executable on Windows on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Hunter-windows-x64**, **Apex-Hunter-AC-plugin** or **Apex-Hunter-installer** under Artifacts within 14 days. Extract the ZIP before starting Apex.exe or Demo.cmd.
+GitHub Actions tests and packages the Windows x64 plugin on pushes to `main` and manual runs only. Open **Actions → Windows build**, choose a successful run and download **Apex-Hunter-AC-plugin** under Artifacts within 14 days. Extract it directly into the folder containing `acs.exe`.
 
 ### Releases
 
-A push to main builds artifacts only. For a versioned release, manually run Windows build on main with an unused release tag such as v4.0.0. Only that explicit input creates a GitHub release with the installer and both ZIP files. Leave the field blank when manually testing a development branch. The optional update check in Settings contacts GitHub for the latest public release when the page opens. Download and installation remain manual.
+A push to main builds artifacts only. For a versioned release, manually run Windows build on main with an unused release tag such as v4.0.0. Only that explicit input creates a GitHub release with the plugin ZIP. Leave the field blank when manually testing a development branch. The optional update check in Settings contacts GitHub for the latest public release when the page opens. Download and installation remain manual.
 
 The app is unsigned. Synthetic data, unit tests and mocked game APIs cannot validate actual game compatibility. Test a practice session before relying on any guidance in a race.

@@ -2,7 +2,7 @@
 
 ## Race setup
 
-Install the full Python app and its matching Windows engine. In Assetto Corsa enable **Apex Hunter**. In the dashboard select Race mode for fewer corner reviews or Endurance for fuel coaching. Enable one voice output to hear the calls. Run Demo for simulated traffic. Standalone live operation has no opponent feed.
+Extract the plugin ZIP into your Assetto Corsa folder. In Assetto Corsa enable **Apex Hunter**. In the dashboard select Race mode for fewer corner reviews or Endurance for fuel coaching. Enable one voice output to hear the calls.
 
 The Python app samples car centres, player front tyre contact points and lap progress about ten times per second. It updates a local snapshot at `%APPDATA%\ApexCoach\traffic-<game PID>.txt`. Drivers' names are not collected. Missing game calls, invalid packets, pit mode, speed below 8 km/h or a feed older than half a second suppress spotter calls. Check the AC Python log for opponent feed errors.
 

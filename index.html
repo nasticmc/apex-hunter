@@ -191,6 +191,6 @@ put('call',spot||lastCall||(s.Best?'Listening for the next call':'Complete a cle
 if(seq>=0&&seq!==s.Seq&&voice&&s.Message)speak(s.Message);seq=s.Seq
 panel(s,(prev?s.Last:z)||[])
 $('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((Math.abs(q.Offset)<.5?'On marker. ':q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
-}catch(e){console.error(e);$('radio').classList.remove('warning');put('channel','Engineer');put('call','Waiting for telemetry');$('timing').dataset.kind='';put('brakeCue','Offline');put('zoneLabel','Brake timing');put('statusText','Disconnected · check the Apex console')}
+}catch(e){console.error(e);$('radio').classList.remove('warning');put('channel','Engineer');put('call','Waiting for telemetry');$('timing').dataset.kind='';put('brakeCue','Offline');put('zoneLabel','Brake timing');put('statusText','Disconnected · check the in-game Apex Hunter app')}
 setTimeout(update,150)}
 </script><script src="/app.js"></script></html>

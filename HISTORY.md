@@ -2,19 +2,7 @@
 
 ## Windows installation
 
-Choose either the portable archives or ApexHunterSetup.exe. The installer requires an administrator account and installs the standalone application. To add the in-game app, close Assetto Corsa, select the optional plugin task and choose the game folder containing acs.exe. Enable Apex Hunter in the game settings. Run one engine at a time. Windows uninstall removes the installed application files and leaves local telemetry intact.
-
-To compile the installer with Inno Setup 6.3 or newer, run these commands in PowerShell from the checkout root after installing Go and adding ISCC.exe to PATH.
-
-```powershell
-$env:GOOS = 'windows'
-$env:GOARCH = 'amd64'
-go build -trimpath -ldflags="-s -w" -o Apex.exe .
-go build -trimpath -ldflags="-s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
-iscc installer.iss
-```
-
-The resulting file is dist/ApexHunterSetup.exe. Set a release version with `iscc /DAppVersion=4.0.0 installer.iss`.
+Close the game and extract **Apex-Hunter-AC-plugin.zip** into the Assetto Corsa directory containing `acs.exe`. Merge the `apps` and `content` folders. Enable **ApexHunter** in the game’s UI Modules settings and start a session. The plugin launches the bundled Windows x64 engine. See the [setup guide](README.md#assetto-corsa-in-game-app) for panel controls and removal instructions. Updates leave your recorded laps intact.
 
 ## Recording and recovery
 
@@ -27,7 +15,3 @@ Recording uses a bounded background queue. SQLite commits each complete lap atom
 Exported JSON contains position, controls, sensors, the car and track combination, and available zone analysis. Imports accept a full lap export up to 32 MiB and 120,000 samples with ordered telemetry. Imports receive a separate comparison entry with their own import date. Imported laps can be selected as a parallel ghost. They cannot set personal records or replace your personal driving reference. See [CSV](CSV.md) and [Ghost](GHOST.md). Garage notes are stored per car and layout, up to 16,000 UTF-8 bytes each.
 
 To import or edit notes, use the local dashboard at http://127.0.0.1:8777 on the gaming PC. Other clients with dashboard access can read saved laps and notes. Keep sensitive information out of notes.
-
-## Per-user standalone installer
-
-For machines without admin access, build the separate standalone-only installer with NSIS 3.11 or later. Run `makensis portable-setup.nsi` after building Apex.exe. ApexHunterPersonalSetup.exe installs to the current user's local Programs folder, creates Start menu entries and registers an uninstaller. It does not install the AC plugin. Use the plugin ZIP separately if needed. The normal GitHub workflow uses the full Inno Setup installer above.

@@ -1,13 +1,6 @@
 # Optional reference catalog
 
-The catalog is off by default. No telemetry is uploaded. To use one, choose a trusted, directly accessible HTTPS manifest. Set the environment variable before starting the engine. For example, this PowerShell command selects the project’s development catalogue. It starts empty. Replace the address to use another compatible collection.
-
-```powershell
-$env:APEX_HUNTER_CATALOG = 'https://raw.githubusercontent.com/nasticmc/apex-hunter/dev/catalog/manifest.json'
-.\Apex.exe
-```
-
-For the game plugin set the variable in Windows user environment settings and restart the launcher and game. Remove it and restart to disable the catalog. URLs must work without cookies, query strings, credentials or redirects. A private GitHub repository usually requires authentication and cannot serve as the direct source.
+The catalog is off by default. No telemetry is uploaded. To use one, choose a trusted, directly accessible HTTPS manifest. Set the Windows user environment variable `APEX_HUNTER_CATALOG` to the manifest URL and restart the launcher and game. The project’s development catalogue at `https://raw.githubusercontent.com/nasticmc/apex-hunter/dev/catalog/manifest.json` starts empty. Remove it and restart to disable the catalog. URLs must work without cookies, query strings, credentials or redirects. A private GitHub repository usually requires authentication and cannot serve as the direct source.
 
 From the gaming PC's loopback dashboard, refresh the catalog and select a lap to import. Loading the list reads only the local cache. Refresh downloads the manifest and import downloads the selected lap if the same file is not already in history. The host receives normal HTTP request information including your IP and the requested file. A failed refresh keeps the last valid manifest. Downloaded laps remain usable offline in History, marked as imports and excluded from personal records. The demo keeps the cache in memory only.
 

@@ -43,63 +43,15 @@ jobs:
           }
       - name: Run tests
         run: go test -count=1 -v ./...
-      - name: Build Apex Hunter for Windows x64
-        run: go build -trimpath -ldflags="-X main.version=$env:VERSION -s -w" -o Apex.exe .
-      - name: Upload portable build
-        uses: actions/upload-artifact@v6
-        with:
-          name: Apex-Hunter-windows-x64
-          path: |
-            Apex.exe
-            Demo.cmd
-            README.md
-            dynamics.md
-            race.md
-            HISTORY.md
-            CSV.md
-            GHOST.md
-            CATALOG.md
-            catalog/
-            docs/
-            THIRD_PARTY.txt
-          if-no-files-found: error
-          retention-days: 14
       - name: Build Assetto Corsa background engine
         run: go build -trimpath -ldflags="-X main.version=$env:VERSION -s -w -H=windowsgui" -o apps/python/ApexHunter/ApexHunter.exe .
+      - name: Check and stage plugin files
+        run: python tools/stage_plugin.py
       - name: Upload Assetto Corsa app
         uses: actions/upload-artifact@v6
         with:
           name: Apex-Hunter-AC-plugin
-          path: |
-            apps/python/ApexHunter/ApexHunter.py
-            apps/python/ApexHunter/*.png
-            apps/python/ApexHunter/icons/
-            content/gui/icons/
-            apps/python/ApexHunter/ApexHunter.exe
-            README.md
-            dynamics.md
-            race.md
-            HISTORY.md
-            CSV.md
-            GHOST.md
-            CATALOG.md
-            catalog/
-            docs/
-            THIRD_PARTY.txt
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Compile installer
-        run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (!(Test-Path $iscc)) {
-            choco install innosetup --yes --no-progress
-          }
-          & $iscc "/DAppVersion=$env:VERSION" installer.iss
-      - uses: actions/upload-artifact@v6
-        with:
-          name: Apex-Hunter-installer
-          path: dist/ApexHunterSetup.exe
+          path: dist/Apex-Hunter-AC-plugin/
           if-no-files-found: error
           retention-days: 14
 
@@ -111,12 +63,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/download-artifact@v7
+        with:
+          name: Apex-Hunter-AC-plugin
+          path: plugin
       - name: Create versioned release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release }}
         run: |
-          for dir in Apex-Hunter-windows-x64 Apex-Hunter-AC-plugin; do
-            (cd "$dir" && zip -qr "../$dir.zip" .)
-          done
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes *.zip Apex-Hunter-installer/ApexHunterSetup.exe
+          (cd plugin && zip -qr ../Apex-Hunter-AC-plugin.zip apps content)
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes Apex-Hunter-AC-plugin.zip
