@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
+	"crypto/rand"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -113,15 +114,18 @@ func (a *lapArchive) close() error {
 // Called under the telemetry lock. Finished laps and zone slices are immutable.
 // The writer compresses each trace outside the lock before a single atomic insert.
 func recordHistory(coach *Coach) {
+	recordHistoryAt(coach, time.Now().UTC())
+}
+
+func recordHistoryAt(coach *Coach, now time.Time) {
 	a := archive
 	if a == nil || len(coach.cur) == 0 {
 		return
 	}
-	now := time.Now().UTC()
 	prev := a.previous
 	session := prev.Session
 	if session == "" || prev.Name != coach.Name || prev.Number > coach.N || now.Sub(prev.Date) > 30*time.Minute {
-		session = strconv.FormatInt(now.UnixNano(), 10)
+		session = rand.Text()
 	}
 	source := "live"
 	if coach.Demo {
@@ -285,7 +289,7 @@ func (a *lapArchive) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		now := time.Now().UTC()
-		lap := archivedLap{lapSummary: lapSummary{Name: input.Name, Label: input.Label, Length: input.Length, Source: "import", Session: "import-" + strconv.FormatInt(now.UnixNano(), 10), Date: now, Number: 1, Seconds: input.Samples[len(input.Samples)-1].T}, Samples: Lap(input.Samples)}
+		lap := archivedLap{lapSummary: lapSummary{Name: input.Name, Label: input.Label, Length: input.Length, Source: "import", Session: "import-" + rand.Text(), Date: now, Number: 1, Seconds: input.Samples[len(input.Samples)-1].T}, Samples: Lap(input.Samples)}
 		err = a.insert(&lap)
 		result = lap.lapSummary
 	}

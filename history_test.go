@@ -6,6 +6,7 @@ import (
 	"net/http/httptest"
 	"path/filepath"
 	"testing"
+	"time"
 )
 
 func TestHistoryRestartAndImport(t *testing.T) {
@@ -20,10 +21,12 @@ func TestHistoryRestartAndImport(t *testing.T) {
 	coach := Coach{}
 	coach.Name = "test / GT"
 	coach.Length = 600
+	// Simulate a Windows clock tick shared by both sessions.
+	stamp := time.Date(2026, 12, 30, 23, 14, 20, 532978900, time.UTC)
 	for _, n := range []int{2, 3, 0} {
 		coach.N = n
 		coach.cur = lap(0, float64(n))
-		recordHistory(&coach)
+		recordHistoryAt(&coach, stamp)
 	}
 	if err = a.close(); err != nil {
 		t.Fatal(err)

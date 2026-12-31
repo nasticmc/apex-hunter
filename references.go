@@ -1,10 +1,10 @@
 package main
 
 import (
+	"crypto/rand"
 	"encoding/json"
 	"math"
 	"net/http"
-	"strconv"
 	"strings"
 	"time"
 )
@@ -64,7 +64,7 @@ func importCSV(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	now := time.Now().UTC()
-	lap := archivedLap{lapSummary: lapSummary{Name: v.Name, Length: v.Length, Label: strings.TrimSpace(v.Label), Source: "import", Date: now, Session: "import-" + strconv.FormatInt(now.UnixNano(), 10), Number: 1, Seconds: samples[len(samples)-1].T}, Samples: samples}
+	lap := archivedLap{lapSummary: lapSummary{Name: v.Name, Length: v.Length, Label: strings.TrimSpace(v.Label), Source: "import", Date: now, Session: "import-" + rand.Text(), Number: 1, Seconds: samples[len(samples)-1].T}, Samples: samples}
 	if err = archive.insert(&lap); err != nil {
 		http.Error(w, "Could not save lap", 500)
 		return
