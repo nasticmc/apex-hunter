@@ -1,0 +1,43 @@
+# How Apex Hunter reads a lap
+
+Apex reads AC's three local shared memory pages at up to 50 Hz. It uses the simulator's normalized spline distance, layout ID, track length and car model. No per-car or per-track files are required. It expects repeated timed laps with a normal start/finish crossing. Point-to-point stages, drag runs, drift and open practice areas without lap timing are unsupported. Live compatibility across Kunos content needs in-game validation.
+
+Pit visits, penalties, more than two tyres off track, large telemetry gaps and position jumps disqualify the trace. Pause or reconnect may require a fresh lap. This is an estimate of lap validity. Lap times use sampled timestamps and may differ slightly from official timing.
+
+A reference brake application reaching 15% followed by at least 18 km/h of speed loss defines a zone. Nearby applications can merge. The comparison runs from up to 70 m before the marker through approximately 85 m after the speed minimum, clipped at the next zone or lap boundary. Zones spanning the finish line may be incomplete. A missed marker warning requires excess speed and no detected braking. On exit, a loss of at least 0.09 s with similar approach speed and at least 6 m of marker difference can trigger a suggested 3–5 m adjustment towards your reference. These are experiments for the next lap. Time differences include line and throttle effects. The tool cannot infer the absolute grip limit or account for traffic, setups, fuel or tyre changes. Practise changes in clear conditions first.
+
+## Braking model and consistency
+
+The dashboard uses the most recent six accepted laps in this session. Your fastest reference persists, while the model recalibrates on restart or a profile change. The demo preloads three synthetic laps.
+
+Select a braking zone and compare the marker distances measured from the start line. In the Engineer chart, before the exit, the estimate uses the reference entry speed. After the exit, it uses your observed brake-onset speed. Use the Previous lap button to review a completed comparison and the model available at that time.
+
+Each zone needs three comparable stops. The target is the reference speed minimum at its recorded position. With speeds in m/s and spline distance in metres, effective deceleration is (entry speed squared − minimum speed squared) / (2 × distance). The median deceleration predicts the distance needed to reach the target from a given entry speed. This average includes braking, drag, gradients and release. It cannot predict maximum tyre grip or separate these effects. The model filters stops differing by over 12 km/h at entry, 10 km/h at minimum speed or 35 m at the minimum. It withholds a prediction when the deceleration range exceeds 25% of the median. Post-zone adjustment suggestions are capped at 3 m later or 5 m earlier, after measurable time loss. Test in practice before using in races.
+
+### Practice drill
+
+1. Start with the suggested focus zone. Choose a permanent trackside cue.
+2. Check the last three comparable brake positions. The target is a maximum difference of 5 m. Spread elsewhere on the dashboard means maximum minus minimum across the available sample, up to six laps.
+3. Check zone time and exit speed as well. Repeating a slow line can produce a tight spread. Coasting counts time from the reference marker to the zone end with both pedals below 5%. Some coasting is intentional.
+4. Change one thing at a time. The model cannot see nearby traffic, flags, tyre wear or setup changes. Treat distances as approximate and never as real-time braking commands.
+
+## Analysing a stint
+
+Select **Previous lap** in Engineer to review a completed comparison. Zone labels refer to brake events in lap order.
+
+- Line and brake release. Select a zone after the exit. The green and grey traces show pedal application against distance. The blue trace shows horizontal displacement from the reference, measured perpendicular to its direction at matching spline positions. The peak curvature shift approximates where the path turns most sharply. Positive means later. This can be misleading in a chicane and does not locate the kerb or the geometric apex. Trail time counts brake over 5% with absolute steering input above 0.08. Steering calibration varies by car.
+- Conditions. The model matches compound, mean core temperature within 10 °C and track grip within 2.5 percentage points. A recent compatible lap can temporarily replace the outright best as the working reference. Changed conditions can suppress marker advice. These are empirical filters. No absolute friction coefficient or optimal temperature is assumed.
+- Theoretical best. After two accepted laps the tool sums fastest braking zones and intervening stretches from the reference and six recent laps. Adjacent sections may have incompatible speeds or conditions. Treat this as an optimistic estimate.
+- Voice. After losing at least 0.09 s in a zone on the previous accepted lap, expect a brief cue about 4–5 seconds before the marker if speed and spacing allow. The estimate uses current speed. Audio may be interrupted by newer calls.
+- Fuel. The median of up to five recent clean lap burns gives remaining range. For a known lap count the plan allows one reserve lap and counts the unfinished portion of this lap. Fuel to add is the total shortfall. Account for tank capacity, additional stops, mandatory windows, timed races and changing pace yourself. Check the simulator before committing to a strategy.
+- Profile. Percentages cover comparison stops across all car and layout combinations saved locally in driver.json. Early and late mean over 6 m from reference, slow exit means over 4 km/h slower and long coast means over 0.3 s. Categories overlap. Move driver.json out of the folder with Apex closed to reset.
+
+## Predictive brake guide
+
+The countdown uses distance to the personal-best marker divided by current speed. It changes as you accelerate. The blue bar follows the last recorded pedal sample at or before your current distance.
+
+The engineer compares elapsed time across the same zone on your coaching reference and up to six recent clean laps. A quicker zone can come from a slower overall lap. Peak input is the highest recorded brake percentage between initial application and minimum speed.
+
+For the approach estimate, the model adds your current speed difference from the reference to the quickest comparable stop’s entry speed. It uses median deceleration to predict a marker for that stop’s minimum speed and position. The estimate stays within 5 m of the observed marker. It requires at least three comparable stops, marker spread of 16 m or less, compatible conditions and a speed difference within 12 km/h. The guide displays the measured marker when a prediction is unavailable.
+
+[Back to setup](../README.md)
