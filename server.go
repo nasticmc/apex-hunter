@@ -79,9 +79,10 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		data, err := json.Marshal(struct {
 			State
+			Guide       Guide
 			Age         int64
 			NativeError bool
-		}{c.State, packetAge(), nativeFailed.Load()})
+		}{c.State, c.guide(), packetAge(), nativeFailed.Load()})
 		mu.Unlock()
 		if err != nil {
 			http.Error(w, "Telemetry unavailable", 503)
@@ -114,6 +115,7 @@ func addresses(bind string, port int) []string {
 
 // A small local text snapshot works with AC's embedded Python without socket extensions.
 type hudData struct {
+	Guide                                      Guide
 	MaxRPM                                     int
 	Range, Tyres                               string
 	Status, Message, Address, Lap, Delta, Fuel string
@@ -165,6 +167,9 @@ func publishHUD(path, addr, problem string) {
 	for {
 		mu.Lock()
 		h := hudSnapshot(c.State, packetAge(), addr, problem)
+		if h.Status == "LIVE" {
+			h.Guide = c.guide()
+		}
 		mu.Unlock()
 		data, _ := json.Marshal(h)
 		if os.WriteFile(path+".tmp", data, 0600) == nil {
@@ -173,7 +178,7 @@ func publishHUD(path, addr, problem string) {
 		if problem != "" {
 			return
 		}
-		time.Sleep(250 * time.Millisecond)
+		time.Sleep(50 * time.Millisecond)
 	}
 }
 func main() {

@@ -144,6 +144,7 @@ func (c *Coach) train() {
 		z := &c.Zones[i]
 		m := fit(*z, c.ref, c.history)
 		z.Model = m
+		z.Fast = benchmark(*z, c.ref, c.history)
 		if m.Runs < 3 {
 			continue
 		}

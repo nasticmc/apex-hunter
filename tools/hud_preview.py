@@ -29,7 +29,7 @@ def simulate():
             return [(-.85,0,1.4),(.85,0,1.4),(-.85,0,-1.4),(.85,0,-1.4)][tyre]
         if key == 'WorldPosition':
             return [(0,0,0),(-3,0,1),(4,0,10),(2,0,-8),(18,0,0),(0,5,0)][car]
-        return dict(Gas=.78, Brake=.0, SpeedKMH=184, Gear=5, RPM=7250,
+        return dict(Gas=.0, Brake=.65, Clutch=.23, Handbrake=.0, Steer=-.32, SpeedKMH=184, Gear=5, RPM=7250,
                     LapCount=3, LapTime=63821, LastLap=99253, BestLap=98861,
                     NormalizedSplinePosition=.65)[key]
 
@@ -38,20 +38,20 @@ def simulate():
     for key in ('setPosition setSize setText setFontColor setFontSize setBackgroundTexture '
                 'setFontAlignment setTitle setIconPosition setBackgroundOpacity drawBorder addRenderCallback').split():
         setattr(ac, key, lambda obj,*args,key=key:obj.update({key:args}))
-    keys = 'TyreContactPoint WorldPosition NormalizedSplinePosition Gas Brake SpeedKMH Gear RPM LapCount LapTime LastLap BestLap'
+    keys = 'TyreContactPoint WorldPosition NormalizedSplinePosition Gas Brake Clutch Handbrake Steer SpeedKMH Gear RPM LapCount LapTime LastLap BestLap'
     acsys = SimpleNamespace(CS=SimpleNamespace(**{k:k for k in keys.split()}),
                             WHEELS=SimpleNamespace(FL=0,FR=1,RL=2,RR=3))
     with tempfile.TemporaryDirectory() as temp, patch.dict(os.environ,APPDATA=temp), patch.dict(sys.modules,ac=ac,acsys=acsys), patch.object(os,'spawnv'):
         Path(temp,'ApexCoach').mkdir()
         h=runpy.run_path('apps/python/ApexHunter/ApexHunter.py')
         h['acMain']('1')
-        data=dict(Status="LIVE",Address="192.168.1.24:8777",Lap="4",Delta="-0.24",
+        data=dict(Guide=dict(Countdown="Z3   +12 m", Best=.83, Active=True, Tip="Fast zone  482 m  /  91% peak"),Status="LIVE",Address="192.168.1.24:8777",Lap="4",Delta="-0.24",
                   Fuel="27.2", MaxRPM=8500, Range="10.4", Tyres="86 / 88    91 / 90",
                   Message="Zone 3. Try braking 4 metres later.",
                   Brake=dict(Zone=3,Kind="early",Text="8 m EARLY"))
         Path(h['HUD']).write_text(json.dumps(data))
         h['acUpdate'](.25)
-        assert len(windows)==5 and len(Path(h['TRAFFIC']).read_text().splitlines())==6
+        assert len(windows)==6 and len(Path(h['TRAFFIC']).read_text().splitlines())==6
         assert h['labels']['proximity']['setText']==('LEFT',)
         assert h['labels']['current']['setText']==('1:03.821',)
         assert h['labels']['timing']['setText']==('8 m EARLY',)
@@ -63,6 +63,8 @@ def simulate():
                 ac.glColor4f=lambda *c:colors.append(c)
                 ac.glQuad=lambda *q:w['shapes'].append((q,colors[-1]))
                 w['addRenderCallback'][0](.016)
+        assert len(windows['AH Brakes']['shapes'])==2
+        assert h['labels']['steering']['setText']==('-32%',)
         assert len(windows['AH Radar']['shapes'])==12
     return windows
 
@@ -87,13 +89,13 @@ if __name__=='__main__':
     windows=simulate()
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-        page=browser.new_page(viewport=dict(width=838,height=740))
+        page=browser.new_page(viewport=dict(width=838,height=988))
         page.set_content('''<style>body{margin:0;background:radial-gradient(ellipse at 40% 5%,#2c3e45,#11191e);color:white;font:16px Arial}
         main,section{display:flex;gap:24px;justify-content:center}section{flex-direction:column;align-items:center}
         header,footer{text-align:center;font: bold 12px Arial;color:#c1fb61;letter-spacing:2px;margin:28px auto}
         footer{font:14px Arial;letter-spacing:0;color:#bfced6}</style>
         <header>APEX HUNTER　 /　 IN-GAME WINDOWS</header><main><section>'''
-        +render(windows['Apex Hunter'])+render(windows['AH Radar'])+'</section><section>'
+        +render(windows['Apex Hunter'])+render(windows['AH Brakes'])+render(windows['AH Radar'])+'</section><section>'
         +''.join(render(windows['AH '+name]) for name in ['Car','Laps','Pedals'])
         +'</section></main><footer>Simulated layout　 /　 Sample telemetry　 /　 Each panel moves and closes independently</footer>')
         page.screenshot(path='docs/screens/Panels.png')

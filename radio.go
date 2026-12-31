@@ -35,12 +35,16 @@ func speakNative(m string) {
 }
 func radioFile() string { return filepath.Join(c.dir, "radio.json") }
 func initRadio() {
+	radio.Native = runtime.GOOS == "windows"
 	var r Radio
 	if b, e := os.ReadFile(radioFile()); e == nil && json.Unmarshal(b, &r) == nil && r.Names != nil {
 		radio = r
 	}
 	if runtime.GOOS == "windows" {
 		go nativeSpeaker()
+		if radio.Native {
+			speakNative("Apex Hunter. Radio check.")
+		}
 	}
 }
 func markerKey(name string, d float64) string {
@@ -146,6 +150,10 @@ func (c *Coach) lapReport() {
 }
 func (c *Coach) feedback(i int, z Zone) {
 	if radio.Mode == "Race" && z.Loss < .4 {
+		return
+	}
+	if z.Fast.Gain >= .09 && radio.Mode != "Endurance" {
+		c.say(fmt.Sprintf("Zone %d. Lost %.2f seconds. Best stop %.0f metres, peak %.0f percent.", i+1, z.Fast.Gain, z.Fast.Mark, 100*z.Fast.Peak))
 		return
 	}
 	advice := z.Advice

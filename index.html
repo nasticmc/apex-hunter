@@ -50,7 +50,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offse
 .pedals label{display:block;--pedal:var(--lime)}
 .pedals label:first-child{--pedal:#ff916d}
 .pedals b{float:right;color:var(--pedal)}
-meter{display:block;margin-top:5px;height:18px;accent-color:var(--pedal)}
+.pedals label:nth-child(2){--pedal:var(--blue)} .pedals{grid-template-columns:repeat(3,1fr);flex-wrap:wrap}meter{display:block;margin-top:5px;height:18px;accent-color:var(--pedal)}
 meter::-webkit-meter-bar{background:#080e12;border:0;border-radius:3px}
 meter::-webkit-meter-optimum-value{background:var(--pedal)}
 meter::-moz-meter-bar{background:var(--pedal)}
@@ -69,7 +69,7 @@ meter::-moz-meter-bar{background:var(--pedal)}
 
 <div class=grid><article><div class=line><small>Track position</small><span class=legend id=mapLegend>Lime · car / Gold · brakes</span></div><canvas id=map></canvas><p id=next></p></article>
 <div><article><div class=line><small>Grip usage</small><b id=gear></b></div><canvas id=circle></canvas><div id=gs class=legend></div></article><article><small>Traffic</small><p id=traffic></p></article></div></div>
-<article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><section class=pedals><label>Brake <b id=brPct></b><meter id=br></meter></label><label>Throttle <b id=gasPct></b><meter id=gas></meter></label></section></article>
+<article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><div class=line><small id=countdown></small><span id=estimate></span></div><section class=pedals><label>Brake <b id=brPct></b><meter id=br></meter></label><label>Best lap brake <b id=pbPct></b><meter id=pb></meter></label><label>Throttle <b id=gasPct></b><meter id=gas></meter></label></section></article>
 </div>
 <div id=Engineer hidden>
 <article><div class=line><small>Training mode</small><select id=mode><option>Adaptive</option><option>Hotlap</option><option>Consistency</option><option>Braking</option><option>Corner</option><option>Endurance</option><option>Race</option></select></div><h2 id=planmode></h2><p id=summary></p><div class=tools><label>Corner name<input maxlength=48 id=nickname placeholder="e.g. Variante Alta"></label><button id=saveMode>Apply to radio</button></div><small id=details></small></article>
@@ -118,7 +118,7 @@ meter::-moz-meter-bar{background:var(--pedal)}
 </main><script>
 const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v,fmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(2).padStart(5,'0'),signed=v=>(v>0?'+':'')+v.toFixed(2)
 let voice=false,seq=-1,prev=false
-$('voice').onclick=()=>{if(!window.speechSynthesis)return put('voice','Speech unavailable');voice=!voice;$('voice').classList.toggle('on',voice);put('voice',voice?'Mute voice':'Enable voice');if(voice)speak('Radio check.');else speechSynthesis.cancel()}
+$('voice').onclick=()=>{if(config.Native){location.hash='Settings';return}if(!window.speechSynthesis)return put('voice','Speech unavailable');voice=!voice;$('voice').classList.toggle('on',voice);put('voice',voice?'Mute voice':'Enable voice');if(voice)speak('Radio check.');else speechSynthesis.cancel()}
 $('toggle').onclick=()=>{prev=!prev;put('toggle',prev?'Current lap':'Previous lap')}
 function race(s){
  put('fuel',s.Fuel.toFixed(1)+' L'+(s.Burn?' · '+s.Range.toFixed(1)+' laps':''))
@@ -155,7 +155,7 @@ function panel(s,list){
  lines(q)
  if(!q){put('reason','No zones available.');put('plot','');put('stats','');put('drill','');return}
  const m=q.Model
- put('reason',m.Reason?m.Reason+' · '+m.Runs+' comparable stops':(q.Done?'At your brake application':'At reference entry speed')+' · '+Math.round(m.Entry)+' → '+Math.round(m.Target)+' km/h')
+ put('reason',(q.Fast?.Seconds?'Fastest comparable zone · '+q.Fast.Seconds.toFixed(2)+' s · braked at '+Math.round(q.Fast.Mark)+' m · peak '+Math.round(q.Fast.Peak*100)+'% · ':'')+(m.Reason?m.Reason+' · '+m.Runs+' comparable stops':(q.Done?'At your brake application':'At reference entry speed')+' · '+Math.round(m.Entry)+' → '+Math.round(m.Target)+' km/h'))
  const cells=[]
  if(!m.Reason){
  const bars=[['Reference',q.Mark,'#9faeb8'],['Model',m.Predicted,'#c1fb61']]
@@ -183,12 +183,15 @@ const cue=fresh&&s.Status==='Recording'&&s.Brake.Zone?s.Brake:null
 $('timing').dataset.kind=cue?.Kind||''
 put('zoneLabel',cue?'Brake · Z'+cue.Zone:'Brake timing')
 put('brakeCue',cue?.Text||(!fresh?'Offline':s.Invalid?'Lap invalid':s.Best?'Awaiting input':'Learning'))
+const guide=fresh?s.Guide:null
+put('countdown',guide?.Countdown||'Waiting for telemetry');put('estimate',guide?.Tip||'')
+$('pb').value=guide?.Active?guide.Best:0;put('pbPct',guide?.Active?Math.round(guide.Best*100)+'%':'—')
 put('brPct',Math.round(s.B*100)+'%');put('gasPct',Math.round(s.G*100)+'%')
 $('radio').classList.toggle('warning',!!spot)
 put('channel',spot?'Spotter':'Engineer · latest call')
 const lastCall=['Car left.','Car right.','Three wide. Hold your line.'].includes(s.Message)?'':s.Message
 put('call',spot||lastCall||(s.Best?'Listening for the next call':'Complete a clean flying lap to set your reference.'))
-if(seq>=0&&seq!==s.Seq&&voice&&s.Message)speak(s.Message);seq=s.Seq
+if(seq>=0&&seq!==s.Seq&&voice&&!config.Native&&s.Message)speak(s.Message);seq=s.Seq
 panel(s,(prev?s.Last:z)||[])
 $('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((Math.abs(q.Offset)<.5?'On marker. ':q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
 }catch(e){console.error(e);$('radio').classList.remove('warning');put('channel','Engineer');put('call','Waiting for telemetry');$('timing').dataset.kind='';put('brakeCue','Offline');put('zoneLabel','Brake timing');put('statusText','Disconnected · check the in-game Apex Hunter app')}

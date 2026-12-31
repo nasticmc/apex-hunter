@@ -44,8 +44,8 @@ The [optional community catalogue](CATALOG.md) accepts authorised laps via a tru
 
 1. Close the original Assetto Corsa and any previous Apex Hunter instance. Extract the plugin ZIP and merge its **apps** and **content** folders into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
 2. Enable **ApexHunter** under Options → General → UI Modules, or Content Manager → Settings → Assetto Corsa → Apps. Start a driving session and select **Apex Hunter** from the right-hand app bar.
-3. The Python app launches the background telemetry engine. The overlay shows status, lap delta, fuel, the latest coaching message and a dashboard address. The engine exits with the game process. Hiding the overlay leaves the engine running. For voice, open the dashboard and click Enable voice.
-4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove the ApexHunter app folder and its ON/OFF icons in `content/gui/icons` (Apex Hunter, AH Car, AH Laps, AH Pedals and AH Radar).
+3. The Python app launches the background telemetry engine. The overlay shows status, lap delta, fuel, the latest coaching message and a dashboard address. The engine exits with the game process. Hiding the overlay leaves the engine running. Windows speech defaults on for new setups. Saved voice preferences take priority. In Settings, check **Speak through Windows** and click **Save radio** for a radio check. To use browser speech instead, uncheck it, save and click **Enable voice**.
+4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove the ApexHunter app folder and its ON/OFF icons in `content/gui/icons` (Apex Hunter, AH Car, AH Laps, AH Pedals, AH Brakes and AH Radar).
 
 ![Simulated in-game windows](docs/screens/Panels.png)
 
@@ -54,10 +54,15 @@ Open each window independently from the right-hand app bar. Drag the header to p
 | Window | What it shows |
 | --- | --- |
 | Apex Hunter | Engineer or priority spotter call, brake timing, delta, fuel and dashboard address |
-| AH Pedals | Live throttle and brake percentages and bars |
+| AH Pedals | Throttle, brake, clutch, handbrake and centred steering |
+| AH Brakes | Countdown to the personal-best brake marker, live input in coral and best-lap input in blue at the same track position |
 | AH Laps | Lap number, current, last and session best times, plus delta to your coaching reference |
 | AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
 | AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
+
+**AH Brakes** counts down in metres and seconds at current speed. A plus sign shows distance past the marker. The bottom line shows the quickest comparable zone from the coaching reference and up to six recent clean laps. Its marker is measured from the start line. The pressure figure is peak pedal input before minimum speed, not physical brake force. The fastest zone may come from a slower lap. With three consistent stops and comparable conditions, the estimate adjusts that marker by up to 5 m for approach speed. Treat estimates as practice guidance. The countdown and blue bar always use the personal best.
+
+**Extra inputs** depend on the channels exposed by your game. N/A means unavailable. To use a Windows controller axis directly, edit `AXES` in ApexHunter.py and restart the game. For example, `AXES = {"handbrake": (1, 0, 0, 65535), "clutch": (0, 2, 65535, 0)}`. Each tuple specifies the zero-based Windows joystick ID, axis (X/Y/Z/R/U/V are 0–5), released reading and fully pressed reading. For `"steering"` use the readings at left and right lock. Verify polarity and range while parked. Raw controller readings bypass game calibration.
 
 **Brake timing** appears for three seconds in the engineer window and Live dashboard. The first application reaching 15% brake within a zone is compared with your active personal reference, independent of the ghost. Differences under 6 m read ON MARK. Larger differences show EARLY or LATE with the distance. This measures timing, not a safe limit. Use the engineer’s advice alongside it. The cue waits for a valid lap with comparable grip and tyres.
 

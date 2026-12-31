@@ -74,6 +74,8 @@ async function settings(save){
  const i=$('corner').selectedIndex
  const v=save?{Mode:$('mode').value,Detail:$('verbosity').value,Native:$('native').checked,Zone:Math.max(1,i+1),Car:state.Name,Mark:save==='mode'?(state.Zones?.[i]?.Mark||0):0,Label:$('nickname').value.trim()}:undefined
  config=await api('settings',v)
+ if(config.Native){voice=false;$('voice').classList.remove('on');put('voice','Windows voice · Settings')}
+ else if(!voice)put('voice','Enable voice')
  $('native').disabled=!config.Windows;$('native').checked=config.Native
  $('mode').value=config.Mode;$('verbosity').value=config.Detail
  if(config.Zone<=$('corner').length)$('corner').selectedIndex=config.Zone-1

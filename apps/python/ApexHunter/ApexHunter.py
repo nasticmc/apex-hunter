@@ -50,6 +50,10 @@ def show(name, value, color=WHITE):
 def display(data):
     global alert, telemetry
     telemetry = data
+    guide = data.get("Guide", {})
+    show("countdown", guide.get("Countdown") or "Waiting for clean lap", LIME)
+    show("guideTip", guide.get("Tip") or "Personal best by distance", GREY)
+    show("bestBrake", "%.0f%%" % (100*guide["Best"]) if guide.get("Active") else "-", BLUE)
     show("litres", data.get("Fuel") or "-")
     show("range", data.get("Range") or "-")
     show("core", data.get("Tyres") or "-")
@@ -114,7 +118,7 @@ def acMain(ac_version):
 
 # These are separate AC apps. The shared update callback runs even when
 # the engineer window is hidden. Rendering is scoped to the visible app.
-pedals = [0, 0]
+pedals = [0]*5
 rpm_fraction = 0
 nearby = None
 panel_elapsed = 0
@@ -137,9 +141,14 @@ def make_panel(name, width, height, callback=None):
 
 
 def make_panels():
-    window = make_panel("Pedals", 320, 158, draw_pedals)
-    for i, key in enumerate(("gas", "brake")):
+    window = make_panel("Pedals", 320, 320, draw_pedals)
+    for i, key in enumerate(("gas", "brake", "clutch", "handbrake", "steering")):
         field(key, 178, 40 + 54*i, 126, 18, "right", window)
+    window = make_panel("Brakes", 320, 218, draw_brakes)
+    field("countdown", 16, 41, 288, 23, "left", window)
+    field("liveBrake", 178, 80, 126, 18, "right", window)
+    field("bestBrake", 178, 134, 126, 18, "right", window)
+    field("guideTip", 16, 187, 290, 14, "left", window)
     window = make_panel("Laps", 320, 180)
     for i, key in enumerate(("current", "last", "best", "lapdelta")):
         field(key, 112, 43 + 33*i, 192, 22, "right", window)
@@ -161,9 +170,14 @@ def quad(x, y, width, height, color):
 
 
 def draw_pedals(deltaT):
-    for i, color in enumerate((LIME, CORAL)):
+    for i, color in enumerate((LIME, CORAL, BLUE, GOLD)):
         if pedals[i]:
             quad(16, 69 + 54*i, 288*pedals[i], 14, color)
+
+
+    if pedals[4]:
+        quad(160 + min(0, pedals[4])*144, 285, abs(pedals[4])*144, 14, WHITE)
+    quad(159, 282, 2, 20, GREY)
 
 
 def draw_rpm(deltaT):
@@ -207,6 +221,39 @@ def lap_time(ms):
     return "%d:%02d.%03d" % (ms//60000, (ms//1000)%60, ms%1000)
 
 
+# Optional Windows joystick overrides: (device, axis, released, pressed).
+# Axes 0..5 correspond to X, Y, Z, R, U, V. Swap endpoints for inverted pedals.
+AXES = {}  # Example: {"handbrake": (1, 0, 0, 65535)}
+
+
+def extra_input(name, channels):
+    try:
+        if name in AXES:
+            import ctypes
+            device, axis, start, end = AXES[name]
+            info = (ctypes.c_uint32 * 13)()
+            info[0], info[1] = 52, 63
+            if ctypes.windll.winmm.joyGetPosEx(device, ctypes.byref(info)) != 0:
+                return None
+            value = (info[2 + axis] - start) / float(end - start)
+            return 2 * value - 1 if name == "steering" else value
+        for channel in channels:
+            key = getattr(acsys.CS, channel, None)
+            if key is not None:
+                return ac.getCarState(0, key)
+    except Exception:
+        return None
+    return None
+
+
+def draw_brakes(deltaT):
+    guide = telemetry.get("Guide", {})
+    if pedals[1]:
+        quad(16, 109, 288*pedals[1], 14, CORAL)
+    if guide.get("Active") and guide["Best"]:
+        quad(16, 163, 288*guide["Best"], 14, BLUE)
+
+
 def instruments():
     global rpm_fraction
     cs = acsys.CS
@@ -215,6 +262,18 @@ def instruments():
     for i, key in enumerate((cs.Gas, cs.Brake)):
         pedals[i] = min(1, max(0, read(key)))
         show(("gas", "brake")[i], "%.0f%%" % (pedals[i]*100), (LIME, CORAL)[i])
+    show("liveBrake", "%.0f%%" % (100*pedals[1]), CORAL)
+    for i, (name, keys, color) in enumerate((
+            ("clutch", ("Clutch",), BLUE),
+            ("handbrake", ("Handbrake", "HandBrake"), GOLD),
+            ("steering", ("Steer",), WHITE)), 2):
+        value = extra_input(name, keys)
+        if value is None or not math.isfinite(value):
+            pedals[i] = 0
+            show(name, "N/A", GREY)
+        else:
+            pedals[i] = max(-1 if i == 4 else 0, min(1, value))
+            show(name, ("%+.0f%%" if i == 4 else "%.0f%%") % (100*pedals[i]), color)
     show("speed", "%.0f" % read(cs.SpeedKMH))
     gear = int(read(cs.Gear))-1
     show("gear", "R" if gear < 0 else "N" if gear == 0 else str(gear), LIME)
@@ -290,13 +349,13 @@ def acUpdate(deltaT):
             warning = "BOTH SIDES" if left and right else "LEFT" if left else "RIGHT" if right else ""
             show("proximity", warning or "%d NEARBY" % len(nearby), GOLD if warning else GREY)
     elapsed += deltaT
-    if not started or elapsed < 0.25:
+    if not started or elapsed < 0.05:
         return
     elapsed = 0
     try:
         with open(HUD, "r", encoding="utf-8") as source:
             data = json.load(source)
-        if time.time() - os.path.getmtime(HUD) > 4 and data.get("Address"):
+        if time.time() - os.path.getmtime(HUD) > .6 and data.get("Address"):
             raise IOError()
     except (IOError, ValueError):
         data = {"Message": "Waiting for Apex Hunter..."}

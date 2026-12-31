@@ -32,6 +32,7 @@ type Frame struct {
 	Bad    bool
 }
 type Zone struct {
+	Fast                           Benchmark
 	Dynamics                       Dynamics
 	Review                         Review
 	Model                          Model
@@ -58,8 +59,9 @@ type State struct {
 	Saved           string
 }
 type Coach struct {
-	ghost    *archivedLap
-	raceData raceTracker
+	bestZones []Zone
+	ghost     *archivedLap
+	raceData  raceTracker
 	State
 	burns            []float64
 	history          []Lap
@@ -219,6 +221,7 @@ func (c *Coach) feed(f Frame) {
 		c.hints = map[int]bool{}
 		c.selectReference(f)
 		c.Zones = zones(c.ref)
+		c.bestZones = zones(c.record)
 		c.train()
 		c.Training = training(c)
 		if accepted {
@@ -266,8 +269,9 @@ func (c *Coach) feed(f Frame) {
 				z.Advice = "Tyres or grip differ. Leave margin and recalibrate."
 				z.Model.Reason = "Conditions differ from reference"
 			}
+			c.compareStop(&z)
 			c.Zones[i] = z
-			if z.Loss >= .09 {
+			if z.Loss >= .09 || z.Fast.Gain >= .09 {
 				c.feedback(i, z)
 			}
 		} else if !c.hints[i] && f.D >= z.Mark+10 && f.D < z.Mark+25 && f.V > c.ref.at(f.D).V+4 {

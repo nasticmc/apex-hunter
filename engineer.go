@@ -220,7 +220,7 @@ func (c *Coach) cue(i int, z Zone) {
 		return
 	}
 	last := c.Last[i]
-	if !last.Done || last.Loss < .09 || math.Abs(last.Mark-z.Mark) > 35 {
+	if !last.Done || (last.Loss < .09 && last.Fast.Gain < .09) || math.Abs(last.Mark-z.Mark) > 35 {
 		return
 	}
 	eta := (z.Mark - c.D) * 3.6 / c.V
@@ -232,6 +232,11 @@ func (c *Coach) cue(i int, z Zone) {
 	switch {
 	case !compatible(c.Sample, c.ref.at(z.Mark)):
 		tip = "Conditions changed. Leave margin."
+	case z.Fast.Seconds > 0:
+		tip = fmt.Sprintf("Fast stop at %.0f metres. Peak %.0f percent.", z.Fast.Mark, 100*z.Fast.Peak)
+		if target, ok := c.forecast(z); ok {
+			tip = fmt.Sprintf("Estimated marker %.0f metres. Peak %.0f percent.", target, 100*z.Fast.Peak)
+		}
 	case last.Model.ExitDelta < -4:
 		tip = "Focus on exit speed."
 	case last.Review.Valid && last.Review.Trail > last.Review.RefTrail+.25:
