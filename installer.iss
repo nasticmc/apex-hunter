@@ -37,6 +37,9 @@ Source: "CATALOG.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "catalog\*"; DestDir: "{app}\catalog"; Flags: ignoreversion recursesubdirs
 Source: "docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs
 Source: "THIRD_PARTY.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "apps\python\ApexHunter\*.png"; DestDir: "{code:PluginPath}"; Tasks: plugin; Flags: ignoreversion
+Source: "apps\python\ApexHunter\icons\*.png"; DestDir: "{code:PluginPath}\icons"; Tasks: plugin; Flags: ignoreversion
+Source: "content\gui\icons\*.png"; DestDir: "{code:GameIconsPath}"; Tasks: plugin; Flags: ignoreversion
 Source: "apps\python\ApexHunter\ApexHunter.py"; DestDir: "{code:PluginPath}"; Tasks: plugin; Flags: ignoreversion
 Source: "apps\python\ApexHunter\ApexHunter.exe"; DestDir: "{code:PluginPath}"; Tasks: plugin; Flags: ignoreversion
 
@@ -77,4 +80,9 @@ end;
 function PluginPath(Param: String): String;
 begin
   Result := AddBackslash(GameDir.Values[0]) + 'apps\python\ApexHunter';
+end;
+
+function GameIconsPath(Param: String): String;
+begin
+  Result := AddBackslash(GameDir.Values[0]) + 'content\gui\icons';
 end;

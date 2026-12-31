@@ -1,6 +1,8 @@
 # Apex Hunter dashboard gallery
 
-All captures use the built-in synthetic demo. The imported benchmark is a demo lap exported as CSV. Times and traffic are illustrative.
+[Separate in-game panels](screens/Panels.png) · [Original and updated engineer](screens/HUD.png)
+
+The plugin previews simulate Assetto Corsa using sample telemetry. Dashboard captures use the built-in synthetic demo. The imported benchmark is a demo lap exported as CSV. Times and traffic are illustrative.
 
 | Screen | What to try |
 | --- | --- |

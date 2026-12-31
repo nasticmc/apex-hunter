@@ -42,10 +42,26 @@ The [optional community catalogue](CATALOG.md) accepts authorised laps via a tru
 
 ## Assetto Corsa in-game app
 
-1. Close the original Assetto Corsa and any standalone Apex instance. Extract the plugin ZIP and merge its **apps** folder into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
+1. Close the original Assetto Corsa and any standalone Apex instance. Extract the plugin ZIP and merge its **apps** and **content** folders into the **assettocorsa** game directory. Check that both ApexHunter.py and ApexHunter.exe are under `assettocorsa/apps/python/ApexHunter/`. The executable is an unsigned Go helper.
 2. Enable **ApexHunter** under Options → General → UI Modules, or Content Manager → Settings → Assetto Corsa → Apps. Start a driving session and select **Apex Hunter** from the right-hand app bar.
 3. The Python app launches the background telemetry engine. The overlay shows status, lap delta, fuel, the latest coaching message and a dashboard address. The engine exits with the game process. Hiding the overlay leaves the engine running. For voice, open the dashboard and click Enable voice.
-4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove only the ApexHunter app folder.
+4. If the overlay reports a port conflict, stop the other instance or change PORT in ApexHunter.py and restart the game. If it stays on Waiting, check the installed files and AC's Python log. To uninstall, close the game and remove the ApexHunter app folder and its ON/OFF icons in `content/gui/icons` (Apex Hunter, AH Car, AH Laps, AH Pedals and AH Radar).
+
+![Simulated in-game windows](docs/screens/Panels.png)
+
+Open each window independently from the right-hand app bar. Drag the header to position it and toggle its icon to hide it. The stock HUD stays under your control.
+
+| Window | What it shows |
+| --- | --- |
+| Apex Hunter | Engineer or priority spotter call, brake timing, delta, fuel and dashboard address |
+| AH Pedals | Live throttle and brake percentages and bars |
+| AH Laps | Lap number, current, last and session best times, plus delta to your coaching reference |
+| AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
+| AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
+
+**Brake timing** appears for three seconds in the engineer window and Live dashboard. The first application reaching 15% brake within a zone is compared with your active personal reference, independent of the ghost. Differences under 6 m read ON MARK. Larger differences show EARLY or LATE with the distance. This measures timing, not a safe limit. Use the engineer’s advice alongside it. The cue waits for a valid lap with comparable grip and tyres.
+
+**Radar** uses wheel contact positions and nearby car centres sampled about ten times per second. It omits pit and disconnected cars when those flags are available, and filters out large elevation differences. Markers show relative positions, not exact vehicle footprints. NO DATA means the feed or orientation is unavailable. Always check mirrors and leave space.
 
 ## Dashboard access
 

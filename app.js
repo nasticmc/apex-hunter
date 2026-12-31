@@ -29,7 +29,17 @@ function route(){
  if(tab==='Library')references()
  if(tab==='Replay'&&A)render()
 }
-for(const t of tabs){const b=document.createElement('button');b.id='tab'+t;b.textContent=t;b.onclick=()=>location.hash=t;$('nav').append(b)}
+const navIcons={
+ Live:'M2 12h5l3-9 4 18 3-9h5',
+ Engineer:'M4 20V9m8 11V4m8 16v-6',
+ Strategy:'M4 21V3m0 2q4-3 8 0t8 0v10q-4 3-8 0t-8 0',
+ Replay:'M4 9a9 9 0 1 1 0 7M4 4v5h5m1 0 5 3-5 3z',
+ Library:'M4 4v16M9 4v16m5-15 6 15',
+ History:'M3 12a9 9 0 1 0 9-9 9 9 0 0 0-9 9m9-5v5l4 2',
+ Garage:'M3 20V8l9-5 9 5v12M7 20V10h10v10M7 14h10M7 18h10',
+ Settings:'M3 7h5m4 0h9M3 17h10m4 0h4M8 4v6h4V4zM13 14v6h4v-6z'
+}
+for(const t of tabs){const b=document.createElement('button');b.id='tab'+t;b.innerHTML=`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${navIcons[t]}"/></svg>`;b.append(t);b.onclick=()=>location.hash=t;$('nav').append(b)}
 window.onhashchange=route
 function listVoices(){
  const saved=localStorage.voiceName||''
@@ -106,6 +116,10 @@ function track(id,a,marker,b,zones){
  const scale=Math.min((w-46)/Math.max(1,r-l),(h-46)/Math.max(1,f-t))
  const xy=p=>[w/2+(p.X-(l+r)/2)*scale,h/2+(p.Z-(t+f)/2)*scale]
  const stride=Math.max(1,Math.floor(a.length/550))
+ g.lineCap='round'
+ g.beginPath()
+ for(let i=0;i<a.length;i+=stride)g.lineTo(...xy(a[i]))
+ g.lineWidth=10;g.strokeStyle='#080e12';g.stroke()
  const heat=$('heat').value
  let prev=a[0],base=prev
  for(let i=stride;i<a.length;i+=stride){

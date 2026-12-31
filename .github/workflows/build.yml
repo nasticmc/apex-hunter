@@ -72,6 +72,9 @@ jobs:
           name: Apex-Hunter-AC-plugin
           path: |
             apps/python/ApexHunter/ApexHunter.py
+            apps/python/ApexHunter/*.png
+            apps/python/ApexHunter/icons/
+            content/gui/icons/
             apps/python/ApexHunter/ApexHunter.exe
             README.md
             dynamics.md

@@ -113,24 +113,60 @@ func addresses(bind string, port int) []string {
 }
 
 // A small local text snapshot works with AC's embedded Python without socket extensions.
+type hudData struct {
+	MaxRPM                                     int
+	Range, Tyres                               string
+	Status, Message, Address, Lap, Delta, Fuel string
+	Spotter                                    bool
+	Brake                                      BrakeCue
+}
+
+func hudSnapshot(s State, age int64, addr, problem string) hudData {
+	h := hudData{Address: addr, Status: "STANDBY", Message: s.Status}
+	if problem != "" {
+		h.Status = "OFFLINE"
+		h.Message = problem
+		return h
+	}
+	if age < 0 || age >= 500 {
+		h.Message = "Waiting for live telemetry"
+		return h
+	}
+	h.MaxRPM = s.MaxRPM
+	h.Fuel = fmt.Sprintf("%.1f", s.Fuel)
+	if s.Range > 0 {
+		h.Range = fmt.Sprintf("%.1f", s.Range)
+	}
+	if s.Core != [4]float64{} {
+		h.Tyres = fmt.Sprintf("%.0f / %.0f    %.0f / %.0f", s.Core[0], s.Core[1], s.Core[2], s.Core[3])
+	}
+	if s.Status == "Recording" || s.Status == "Learning reference" {
+		h.Lap = strconv.Itoa(s.N + 1)
+		h.Status = "LEARNING"
+		if s.Status == "Recording" {
+			h.Status = "LIVE"
+			h.Delta = fmt.Sprintf("%+.2f", s.Delta)
+			h.Brake = s.Brake
+			h.Message = s.Message
+			switch h.Message {
+			case "Car left.", "Car right.", "Three wide. Hold your line.":
+				h.Message = ""
+			}
+		}
+	}
+	if s.Race.Spotter != "" {
+		h.Spotter = true
+		h.Message = s.Race.Spotter
+	}
+	return h
+}
+
 func publishHUD(path, addr, problem string) {
 	for {
 		mu.Lock()
-		status, msg := c.Status, c.Message
-		if status == "Recording" {
-			status = fmt.Sprintf("Lap %d    %+.2f s    %.1f L", c.N+1, c.Delta, c.Fuel)
-		} else {
-			msg = ""
-		}
-		if c.Race.Spotter != "" && packetAge() < 500 {
-			msg = c.Race.Spotter
-		}
+		h := hudSnapshot(c.State, packetAge(), addr, problem)
 		mu.Unlock()
-		if problem != "" {
-			status = "Dashboard unavailable"
-			msg = problem
-		}
-		data := []byte(status + "\n" + msg + "\n" + addr)
+		data, _ := json.Marshal(h)
 		if os.WriteFile(path+".tmp", data, 0600) == nil {
 			os.Rename(path+".tmp", path)
 		}

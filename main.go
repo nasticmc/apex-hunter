@@ -40,6 +40,7 @@ type Zone struct {
 	Done                           bool
 }
 type State struct {
+	Brake    BrakeCue
 	Ghost    GhostInfo
 	Race     RaceInfo
 	Training Training
@@ -213,6 +214,7 @@ func (c *Coach) feed(f Frame) {
 		}
 		c.seen = true
 		c.cur = nil
+		c.Brake = BrakeCue{}
 		c.Invalid = f.D > 18 || f.T > 2
 		c.hints = map[int]bool{}
 		c.selectReference(f)
@@ -236,6 +238,7 @@ func (c *Coach) feed(f Frame) {
 		c.Invalid = true
 	}
 	if c.Invalid {
+		c.Brake = BrakeCue{}
 		c.Status = "Waiting for a clean lap start"
 		return
 	}
@@ -248,6 +251,7 @@ func (c *Coach) feed(f Frame) {
 		return
 	}
 	c.Delta = f.T - c.ref.at(f.D).T
+	c.brakeCue()
 	for i, z := range c.Zones {
 		if z.Done {
 			continue
