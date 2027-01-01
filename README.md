@@ -7,7 +7,7 @@
 
 Apex Hunter coaches you through timed laps in the original Assetto Corsa on Windows x64. Learn where you lost time, compare pedal traces and hear the engineer without opening a browser.
 
-**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md) · [Project plan](plan.md)
+**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · **[Android APK](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-Dash.apk)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md) · [Project plan](plan.md)
 
 ## Assetto Corsa in-game app
 

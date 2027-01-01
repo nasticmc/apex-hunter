@@ -8,11 +8,12 @@ Use this file when starting a feature or preparing a release. Record the user-vi
 
 | Version | What shipped |
 | --- | --- |
+| [v0.4.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.4.0) | Android APK with direct LAN connection, customizable fullscreen dashboard, browser PWA and dual-asset releases. |
 | [v0.3.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.3.0) | Adaptive pace line, Dash and Flags panels, corner reports, driving habits, vehicle telemetry and race forecasts. |
 | [v0.2.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.2.0) | Predictive braking, fast-zone comparisons, AH Brakes, expanded controller inputs and default Windows speech for fresh installs. |
 | [v0.1.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.1.0) | Single Windows x64 plugin ZIP, engineer, pedals, car, laps and radar windows, LAN dashboard, history, replay, ghost imports and race strategy. |
 
-## Development · Android dashboard
+## v0.4.0 · Android dashboard
 
 - [x] [Android APK](docs/ANDROID.md) with private LAN HTTP, saved server address, session-only password and v0.3.0 fallback. Verified the APK signature, local HTTP client and bundled interface with simulated telemetry.
 - [x] CI builds the APK alongside the Windows plugin and attaches both on versioned releases.
