@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Apex Hunter Dash</title>
+<meta name="theme-color" content="#070b10">
+<link rel="manifest" href="app.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="192.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#b6fc47;--muted:#a5b6c2;--hot:#ff805f;--blue:#69caff;--gap:clamp(5px,1.2vmin,14px)}
+body{margin:0;background:#070b10;color:#f4f8fa;font:600 16px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:var(--gap);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+header,footer,.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+button,select,a{font:inherit;color:inherit;background:#18232c;border:1px solid #35444f;border-radius:8px;padding:10px 14px;text-decoration:none;cursor:pointer}
+button:active,a:active{background:#384656}
+header{font-size:clamp(12px,2.7vmin,17px);gap:6px}
+header a{padding:0;border:0;display:flex}
+header img{height:39px;border-radius:8px}
+#status{color:var(--lime);letter-spacing:.04em}
+#name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-weight:500}
+#flag{color:#ffcd52}
+#lights{display:flex;height:clamp(8px,3vmin,26px);gap:4px}
+#lights i{flex:1;background:#232e35;transform:skew(-12deg);border-radius:2px}
+#lights .lit{background:var(--lime);box-shadow:0 0 12px #b6fc4726}
+#lights .lit:nth-child(n+11){background:#ffd652}
+#lights .lit:nth-child(n+15),#lights.shift i{background:var(--hot)}
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:var(--gap);flex:1;min-height:0}
+.tile{container-type:size;background:linear-gradient(140deg,#1b2630,#11181f);border:1px solid #2b3943;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.tile small{color:var(--muted);font-size:clamp(10px,min(7cqw,13cqh),24px);text-transform:uppercase;letter-spacing:.1em}
+.tile strong{font-size:min(var(--size),65cqh);letter-spacing:-.045em;line-height:1.08}
+.tile.gear{background:linear-gradient(135deg,#263724,#14231f);border-color:#4b6532;color:var(--lime)}
+.tile.gear strong{font-style:italic}
+.tile.hot strong,#status.off{color:var(--hot)}
+.tile.good strong{color:var(--lime)}
+#inputs{display:grid;grid-template-columns:1fr 1fr;gap:3vw;font-size:clamp(11px,2.7vmin,18px);letter-spacing:.06em}
+.track{height:clamp(6px,2vmin,16px);overflow:hidden;border-radius:3px;background:#243039;margin-top:4px}
+.track div{height:100%;width:0;background:var(--lime)}
+#brake{background:var(--hot)}
+footer{min-height:1.6em;font-size:clamp(13px,3.4vmin,23px)}
+#call{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--muted)}
+#action{white-space:nowrap}
+dialog{background:#111a21;color:white;border:1px solid #40525c;border-radius:15px;width:min(570px,96vw);padding:20px;max-height:92dvh}
+dialog::backdrop{background:#02060adb}
+dialog h2{margin:0;font-size:21px}
+dialog p{color:var(--muted);font:400 14px/1.5 system-ui}
+dialog .row{flex-wrap:wrap;margin:10px 0}
+#slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0}
+select{display:block;margin-top:4px;width:100%;padding:10px 5px;font-size:15px}
+label{color:var(--muted);font-size:13px}
+select{color:white}
+input{accent-color:var(--lime)}
+#save{background:var(--lime);color:#0a1206}
+[hidden]{display:none!important}
+@media(orientation:portrait){#grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}#name{display:none}header button{padding:11px 8px}#flag{margin-right:auto}footer{flex-direction:column;gap:3px}#call{max-width:100%}}
+@media(max-height:450px){header button{padding:8px 12px}header img{height:32px}main{padding-block:5px}}
+</style></head>
+<body>
+<main>
+<header><a href="/" aria-label="Pit wall"><img src="192.png" alt="AH"></a><span id="status">CONNECTING</span><span id="name"></span><span id="flag"></span><button id="edit">Layout</button><button id="full">Full screen</button></header>
+<div id="lights" aria-label="RPM shift lights"></div>
+<div id="grid"></div>
+<div id="inputs">
+<div><div class="row">BRAKE <span id="bval"></span></div><div class="track"><div id="brake"></div></div></div>
+<div><div class="row">THROTTLE <span id="gval"></span></div><div class="track"><div id="gas"></div></div></div>
+</div>
+<footer><b id="action"></b><span id="call"></span></footer>
+</main>
+<dialog id="settings">
+<div class="row"><h2>Dashboard layout</h2><button id="cancel">Cancel</button></div>
+<div class="row" id="presets"></div>
+<div id="slots"></div>
+<div class="row"><label>Speed <select id="units"><option>km/h</option><option>mph</option></select></label>
+<label><input type="checkbox" id="keep"> Keep screen awake</label><label><input type="checkbox" id="pedals"> Pedal bars</label></div>
+<div class="row"><a href="/">Pit wall</a><button id="save">Save layout</button></div>
+<p id="hint"></p><button hidden id="install">Install app</button>
+</dialog>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+function clock(t){
+ const ticks=Math.round(t*100)
+ return ticks>0?Math.floor(ticks/6000)+':'+(ticks%6000/100).toFixed(2).padStart(5,'0'):'—'
+}
+const signed=v=>(v>0?'+':'')+v.toFixed(2)
+const metrics={
+ speed:['Speed',s=>Math.round(s.V*(prefs.mph ? .621371 : 1))],
+ gear:['Gear',s=>s.Gear<0?'R':s.Gear||'N'],
+ rpm:['RPM',s=>s.RPM],
+ delta:['Delta · s',s=>s.Valid?signed(s.Delta):'—'],
+ time:['Lap time',s=>clock(s.T)],
+ best:['Reference',s=>clock(s.Best)],
+ lap:['Lap',s=>s.Total>0?(s.N+1)+' / '+s.Total:s.N+1],
+ fuel:['Fuel · L',s=>s.Fuel.toFixed(1)],
+ range:['Range · laps',s=>s.Range>0?s.Range.toFixed(1):'—'],
+ grip:['Relative load',s=>s.GripValid?Math.round(s.GripPct)+'%':'—'],
+ front:['Front · °C',s=>pair(s.Core,0)],
+ rear:['Rear · °C',s=>pair(s.Core,2)],
+ lateral:['Lateral G',s=>signed(s.LatG)],
+ longitudinal:['Longitudinal G',s=>signed(s.LongG)],
+ brake:['Brake',s=>pct(s.B)],
+ gas:['Throttle',s=>pct(s.G)],
+ pace:['Pace',s=>s.Guide.Pace.Action],
+ zone:['Brake timing',s=>s.Brake.Text||'—'],
+ wheelF:['Front · psi',s=>pressure(s,0)],
+ wheelR:['Rear · psi',s=>pressure(s,2)]
+}
+function pressure(s,i){
+ return s.Pressure[i]>0?s.Pressure.slice(i,i+2).map(n=>n.toFixed(1)).join(' / '):'—'
+}
+function pct(n){return Math.round(n*100)+'%'}
+function pair(a,i){return a[i]&&a[i+1]?Math.round(a[i])+' / '+Math.round(a[i+1]):'—'}
+const presets={Race:['speed','gear','rpm','time','delta','fuel'],Practice:['speed','gear','pace','zone','best','delta'],Tyres:['front','speed','rear','wheelF','grip','wheelR']}
+let prefs={keys:presets.Race,keep:true,pedals:true,mph:false},last=null
+try{
+ const stored=JSON.parse(localStorage.getItem('ahDash1'))
+ if(Array.isArray(stored?.keys)&&stored.keys.length===6&&stored.keys.every(k=>Object.hasOwn(metrics,k)))prefs=stored
+}catch{}
+const slots=Array.from({length:6},(_,i)=>{
+ const label=document.createElement('label'),select=document.createElement('select')
+ label.textContent='Position '+(i+1)
+ for(const [key,[name]] of Object.entries(metrics))select.add(new Option(name,key))
+ label.append(select);el('slots').append(label);return select
+})
+const tiles=slots.map(()=>{
+ const tile=document.createElement('div')
+ tile.innerHTML='<small></small><strong></strong>'
+ el('grid').append(tile);return tile
+})
+function choose(keys){slots.forEach((slot,i)=>slot.value=keys[i])}
+for(const [name,keys] of Object.entries(presets)){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>choose(keys);el('presets').append(b)
+}
+el('edit').onclick=()=>{
+ choose(prefs.keys);el('keep').checked=prefs.keep;el('pedals').checked=prefs.pedals;el('units').value=prefs.mph?'mph':'km/h'
+ el('settings').showModal()
+}
+el('cancel').onclick=()=>el('settings').close()
+el('save').onclick=()=>{
+ prefs={keys:slots.map(s=>s.value),keep:el('keep').checked,pedals:el('pedals').checked,mph:el('units').value==='mph'}
+ try{localStorage.setItem('ahDash1',JSON.stringify(prefs))}catch{el('hint').textContent='Storage unavailable. Changes apply for this session.'}
+ el('settings').close();wake();render(last)
+}
+const lights=Array.from({length:18},()=>el('lights').appendChild(document.createElement('i')))
+function render(s){
+ last=s
+ const live=s&&s.Age>=0&&s.Age<500&&s.Status!=='Waiting for live driving'?s:null
+ el('status').textContent=live?(s.Demo?'DEMO':s.InPit?'PITS':'LIVE'):s?'WAITING':'OFFLINE'
+ el('status').className=live?'':'off'
+ el('name').textContent=s?.Name||'Apex Hunter'
+ el('flag').textContent=live&&s.Flag?s.FlagName:''
+ const ratio=live&&s.MaxRPM>0?s.RPM/s.MaxRPM:0
+ lights.forEach((light,i)=>light.className=ratio>=(i+1)/18?'lit':'')
+ el('lights').className=live&&s.Shift?'shift':''
+ tiles.forEach((tile,i)=>{
+  const key=prefs.keys[i], [name,read]=metrics[key]
+  const text=live?String(read(s)):'—'
+  tile.className='tile '+key+(live&&key==='delta'&&s.Valid?(s.Delta>0?' hot':' good'):'')
+  tile.firstChild.textContent=key==='speed'?name+(prefs.mph?' · mph':' · km/h'):name
+  tile.lastChild.textContent=text
+  tile.style.setProperty('--size',Math.min(58,145/Math.max(text.length,3))+'cqw')
+ })
+ el('inputs').hidden=!prefs.pedals
+ for(const [bar,val,n] of [['gas','gval',live?.G],['brake','bval',live?.B]]){
+  el(bar).style.width=pct(n||0);el(val).textContent=live?pct(n):'—'
+ }
+ const pace=live?.Guide.Pace
+ el('action').textContent=live?(s.Spotter||pace.Action):'STANDBY'
+ el('action').style.color=live?.Spotter?'orange':({G:'var(--lime)',R:'var(--hot)',Y:'#ffd652'})[pace?.Strip[0]]||'var(--muted)'
+ el('call').textContent=live?(s.Hint||s.GearHint||pace.Detail):s?'Waiting for telemetry':'Reconnecting to your PC'
+}
+let lock=null
+async function wake(){
+ if(!prefs.keep||document.hidden){await lock?.release();lock=null;return}
+ if(!lock||lock.released)try{lock=await navigator.wakeLock?.request('screen')}catch{}
+}
+document.addEventListener('visibilitychange',wake)
+el('full').onclick=async()=>{
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen()
+  else await document.documentElement.requestFullscreen()
+  wake()
+ }catch{el('hint').textContent='Fullscreen unavailable in this browser.';el('edit').click()}
+}
+document.onfullscreenchange=()=>el('full').textContent=document.fullscreenElement?'Exit':'Full screen'
+el('hint').textContent=isSecureContext?'Android Chrome · Open the browser menu and choose Add to Home screen → Install. Layouts are saved on this device.':'Use a trusted HTTPS connection for Android installation and screen wake lock. Full screen is available here in supported browsers.'
+if(matchMedia('(display-mode: fullscreen)').matches)el('full').hidden=true
+window.addEventListener('beforeinstallprompt',e=>{
+ e.preventDefault();el('install').hidden=false
+ el('install').onclick=async()=>{await e.prompt();el('install').hidden=true}
+})
+if(isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>el('hint').textContent='Could not install the offline shell. Check the certificate and reload.')
+async function poll(){
+ if(!document.hidden){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),850)
+  try{
+   const r=await fetch('live',{cache:'no-store',signal:controller.signal})
+   if(!r.ok)throw Error()
+   render(await r.json())
+  }catch{render(null)}finally{clearTimeout(timer)}
+ }
+ setTimeout(poll,document.hidden?600:!last?1200:last.Age>=500?400:90)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)render(null)})
+render(null);wake();poll()
+</script></body></html>

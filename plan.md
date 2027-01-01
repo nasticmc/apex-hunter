@@ -12,6 +12,12 @@ Use this file when starting a feature or preparing a release. Record the user-vi
 | [v0.2.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.2.0) | Predictive braking, fast-zone comparisons, AH Brakes, expanded controller inputs and default Windows speech for fresh installs. |
 | [v0.1.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.1.0) | Single Windows x64 plugin ZIP, engineer, pedals, car, laps and radar windows, LAN dashboard, history, replay, ghost imports and race strategy. |
 
+## Development · Android dashboard
+
+- [x] [Custom dashboard](docs/ANDROID.md) with six instrument slots, presets, pedal bars, speed units and device-local preferences.
+- [x] Fullscreen manifest, offline interface, reconnection, wake lock request and optional read-only HTTPS listener. Tested in mobile Chromium emulation and with a local TLS endpoint.
+- [ ] Verify installation, rotation, wake lock, authentication and reconnection on a physical Android device over private Wi-Fi.
+
 ## v0.3.0 · Driver Intelligence
 
 - [x] **Adaptive pace line** — AH Pace and Live show a speed-aware cue with 110 m of preview. Tested with synthetic telemetry in f023689.

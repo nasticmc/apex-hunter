@@ -59,6 +59,10 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
+	if r.URL.Path == "/dash" || strings.HasPrefix(r.URL.Path, "/dash/") {
+		dashPage(w, r)
+		return
+	}
 	if catalogHTTP(w, r) || historyHTTP(w, r) {
 		return
 	}
@@ -226,6 +230,7 @@ func main() {
 	}
 	initHistory(c.dir, c.Demo)
 	initRadio()
+	go secureDash(*bind)
 	urls := addresses(*bind, l.Addr().(*net.TCPAddr).Port)
 	for _, addr := range urls {
 		fmt.Println("Apex Hunter http://" + addr)

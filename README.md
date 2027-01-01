@@ -36,6 +36,12 @@ Open each window independently from the right-hand app bar. Drag the header to p
 | AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
 | AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
 
+## Android dashboard
+
+Open the pit wall on your phone and tap **Dash**. Choose six instruments, save a layout and enter full screen. For home screen installation and wake lock, see [Android setup](docs/ANDROID.md).
+
+![Dashboard preview with demo telemetry](docs/screens/Dash.png)
+
 ## Driver intelligence
 
 Start with **AH Dash** and **AH Flags** in the app bar. Each window can be hidden independently. The flag panel mirrors the simulator feed. Always follow the game’s race control messages.

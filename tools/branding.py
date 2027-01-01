@@ -15,6 +15,8 @@ with sync_playwright() as p:
         page.set_viewport_size(dict(width=width,height=height))
         page.set_content('<style>body{margin:0}body>svg{display:block;width:100%;height:100%}</style>'+vector)
         return page.screenshot(omit_background=True)
+    for size in (192,512):
+        Path("dash/%d.png" % size).write_bytes(render(icon,size,size))
     sizes=[16,24,32,48,64,128,256]
     images=[render(icon,i,i) for i in sizes]
     (app/"icons/Apex Hunter.png").write_bytes(images[-2])
