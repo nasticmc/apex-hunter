@@ -2,7 +2,20 @@
 
 ![Race dashboard with synthetic telemetry](screens/Dash.png)
 
-## Start driving over Wi-Fi
+## Android app · no HTTPS required
+
+![Bundled app dashboard with demo data](screens/AndroidAPK.png)
+
+1. Install **Apex-Hunter-Dash.apk** on Android 8 or later with an up-to-date Android System WebView. Use a trusted build. If asked, allow installation for the browser or file manager temporarily. The v0.3.0 PC plugin is compatible. Its release predates the APK.
+2. Start a session on the gaming PC. Place both devices on the same trusted private network. Allow TCP port 8777 through Windows Firewall on private networks.
+3. Launch **AH Dash**. Enter the PC's private IPv4 address from the in-game panel, for example `192.168.1.20:8777`. Tap **Connect**. The port defaults to 8777. The app accepts private addresses in 10/8, 172.16–31 or 192.168/16.
+4. Tap **Layout** to configure the display. Tap the AH logo or **Connect** to change the address or re-enter your optional plugin password.
+
+The app bundles its own interface, reads only telemetry and reconnects automatically. It stores the PC address and layout. The password stays in memory and must be re-entered after the process closes. HTTP sends telemetry and passwords in clear text. Use a unique password and a trusted network. Never forward the telemetry port to the internet.
+
+**Updating test builds** — If the signing key changes, uninstall the older APK first. This resets the app's saved address and layout. PC lap history is unaffected. See [signing updates](BUILD.md#signing-updates).
+
+## Browser alternative over Wi-Fi
 
 1. Install the [Windows plugin](../README.md#assetto-corsa-in-game-app) and start a driving session. Connect the phone and PC to the same trusted network.
 2. Open the address on the in-game Apex Hunter panel in Chrome and tap **Dash**. For example, a PC at `192.168.1.20` serves `http://192.168.1.20:8777/dash/`. Use your PC's IPv4 address. Allow the port on Windows Firewall only on private networks.
@@ -11,7 +24,7 @@
 
 The RPM strip fills relative to the car's rev limit. A learned upshift cue turns the strip red. The pace cue yields to spotter messages. A dash means no valid reading. Relative load compares combined acceleration to previously observed loads at similar speeds. [Portrait example](screens/DashTyres.png)
 
-## Install on Android
+## Install the browser PWA on Android
 
 Chrome requires a secure context for service workers, installation and wake lock. An ordinary LAN HTTP address supports the live dashboard and manual fullscreen. A home screen shortcut to that HTTP page may still show browser controls.
 

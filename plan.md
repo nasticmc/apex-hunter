@@ -14,6 +14,11 @@ Use this file when starting a feature or preparing a release. Record the user-vi
 
 ## Development · Android dashboard
 
+- [x] [Android APK](docs/ANDROID.md) with private LAN HTTP, saved server address, session-only password and v0.3.0 fallback. Verified the APK signature, local HTTP client and bundled interface with simulated telemetry.
+- [x] CI builds the APK alongside the Windows plugin and attaches both on versioned releases.
+- [ ] Configure a persistent release signing key in GitHub Actions and verify an in-place update.
+- [ ] Check APK installation and reconnect on a physical Android device with a live game session.
+
 - [x] [Custom dashboard](docs/ANDROID.md) with six instrument slots, presets, pedal bars, speed units and device-local preferences.
 - [x] Fullscreen manifest, offline interface, reconnection, wake lock request and optional read-only HTTPS listener. Tested in mobile Chromium emulation and with a local TLS endpoint.
 - [ ] Verify installation, rotation, wake lock, authentication and reconnection on a physical Android device over private Wi-Fi.

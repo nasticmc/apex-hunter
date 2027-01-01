@@ -38,7 +38,7 @@ Open each window independently from the right-hand app bar. Drag the header to p
 
 ## Android dashboard
 
-Open the pit wall on your phone and tap **Dash**. Choose six instruments, save a layout and enter full screen. For home screen installation and wake lock, see [Android setup](docs/ANDROID.md).
+Install **Apex-Hunter-Dash.apk** and enter the PC address shown in game. The app connects over local HTTP with no certificate setup. Alternatively, open the pit wall on your phone and tap **Dash**. Choose six instruments, save a layout and enter full screen. For APK installation, signing notes and browser PWA setup, see [Android setup](docs/ANDROID.md).
 
 ![Dashboard preview with demo telemetry](docs/screens/Dash.png)
 
