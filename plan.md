@@ -8,12 +8,11 @@ Use this file when starting a feature or preparing a release. Record the user-vi
 
 | Version | What shipped |
 | --- | --- |
+| [v0.3.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.3.0) | Adaptive pace line, Dash and Flags panels, corner reports, driving habits, vehicle telemetry and race forecasts. |
 | [v0.2.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.2.0) | Predictive braking, fast-zone comparisons, AH Brakes, expanded controller inputs and default Windows speech for fresh installs. |
 | [v0.1.0](https://github.com/nasticmc/apex-hunter/releases/tag/v0.1.0) | Single Windows x64 plugin ZIP, engineer, pedals, car, laps and radar windows, LAN dashboard, history, replay, ghost imports and race strategy. |
 
-## Development · proposed v0.3.0
-
-Work lives on `dev`. The following changes are separate from the latest public release.
+## v0.3.0 · Driver Intelligence
 
 - [x] **Adaptive pace line** — AH Pace and Live show a speed-aware cue with 110 m of preview. Tested with synthetic telemetry in f023689.
 - [x] [**Vehicle telemetry**](docs/VEHICLE.md) — Give drivers tyre, suspension, balance, assist and learned grip feedback. Clearly identify unsupported channels.
@@ -29,14 +28,13 @@ Work lives on `dev`. The following changes are separate from the latest public r
 - Simulated callbacks verified [nine windows](docs/screens/Panels.png). Desktop and 390 px browser tests exercised [Live](docs/screens/Live.png), [Engineer](docs/screens/Engineer.png), [Strategy](docs/screens/Strategy.png) and [Garage](docs/screens/Garage.png), including a stale-feed check.
 - Grip is relative to historical loads. Tyre life uses a projected 1% pace drop. Rival trends assume a consistent car slot. ABS and TC are raw readings only. Keep these distinctions visible in release notes.
 
-## Validation before publishing
+## Outstanding in-game validation
 
 - [ ] Test on the original Assetto Corsa for Windows. Record car, layout, tyre compound and game version with each finding. Start with a road car and a GT car, then a short circuit and a long layout.
 - [ ] Check install and upgrade from v0.2.0, window controls, icon visibility, radio priority and saved settings. Confirm session changes clear outdated recommendations.
 - [ ] Compare flags, temperatures, pressures, suspension and gear readings against game instruments or logs. Test missing channels and replay transitions.
 - [ ] Drive a race with pit stops and traffic. Compare predicted and actual fuel use, tyre pace and gaps. Check that uncertain recommendations stay silent.
 - [ ] Check frame times and dashboard responsiveness during a full grid race and a long stint.
-- [ ] On approval, fast-forward `main`, check the automatic Windows build, dispatch the versioned workflow and verify its ZIP. Move shipped items into the table above.
 
 ## Future candidates
 

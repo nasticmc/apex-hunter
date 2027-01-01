@@ -38,7 +38,7 @@ Open each window independently from the right-hand app bar. Drag the header to p
 
 ## Driver intelligence
 
-On the development branch, start with **AH Dash** and **AH Flags** in the app bar. Each window can be hidden independently. The flag panel mirrors the simulator feed. Always follow the game’s race control messages.
+Start with **AH Dash** and **AH Flags** in the app bar. Each window can be hidden independently. The flag panel mirrors the simulator feed. Always follow the game’s race control messages.
 
 - **Live** shows the reference corner gear and learns shift RPM from repeatable full-throttle upshifts. The grip percentage compares your combined acceleration with previous high loads at similar speeds. It can exceed 100%.
 - **Engineer** shows your latest corner report. Compare the braking point, pedal peak, minimum speed, throttle pickup and exit with the quicker trace.
