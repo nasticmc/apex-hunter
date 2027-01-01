@@ -45,7 +45,7 @@ with sync_playwright() as p:
         <g fill="{accent}"><path d="M24 113h2v4h-2zm4-3h2v10h-2zm4-2h2v14h-2zm4 4h2v6h-2zm4-1h2v8h-2z"/>
         <text x="50" y="119" font-family="Arial,sans-serif" font-weight="bold" font-size="10.5" letter-spacing="1.5">{'SPOTTER' if alert else 'ENGINEER'}</text></g></g></svg>"""
         (app/('spotter.png' if alert else 'panel.png')).write_bytes(render(card,832,480))
-    for name,title,w,h in [('Pace','PACE LINE',416,132),('Pedals','DRIVER INPUTS',320,320),('Brakes','BRAKE GUIDE',320,218),('Laps','LAP TIMES',320,180),('Car','CAR STATUS',320,204),('Radar','SPOTTER',280,304)]:
+    for name,title,w,h in [('Dash','DRIVER DASH',320,236),('Flags','RACE CONTROL',416,94),('Pace','PACE LINE',416,132),('Pedals','DRIVER INPUTS',320,320),('Brakes','BRAKE GUIDE',320,218),('Laps','LAP TIMES',320,180),('Car','CAR STATUS',320,204),('Radar','SPOTTER',280,304)]:
         def label(x,y,text,color='#a8bbc6',size=11):
             return f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}">{text}</text>'
         contents=label(58,24,title,'#eff6fa',13)
@@ -54,6 +54,10 @@ with sync_playwright() as p:
                 y=(60 if name=='Pedals' else 100)+54*i
                 contents+=label(16,y,key)
                 contents+=f'<rect x="16" y="{y+9}" width="288" height="14" rx="2" fill="#070d11"/>'
+        if name=='Dash':
+            contents+=label(16,60,'TARGET GEAR')+label(170,60,'LEARNED GRIP')
+            contents+='<path stroke="#35434c" d="M150 47V98 M16 171H304"/>'
+            contents+=label(16,192,'STRATEGY', '#c1fb61')
         if name=='Laps':
             for i,key in enumerate(['CURRENT','LAST','BEST','DELTA / S']):
                 contents+=label(16,64+33*i,key)

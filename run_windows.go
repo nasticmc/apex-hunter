@@ -54,6 +54,8 @@ func live() {
 		connect()
 		mu.Lock()
 		c.Status = "Waiting for live driving"
+		c.Vehicle = VehicleInfo{}
+		c.vehicleData = vehicleTracker{}
 		c.seen = false
 		mu.Unlock()
 		time.Sleep(time.Second)
@@ -64,7 +66,15 @@ func connect() {
 	defer s.close()
 	g := readPage("graphics", 284)
 	defer g.close()
-	p := readPage("physics", 308)
+	// Newer game builds append wheel temperatures. Older mappings may
+	// only expose brakes, or just the base dynamics channels.
+	p := readPage("physics", 416)
+	if p == nil {
+		p = readPage("physics", 364)
+	}
+	if p == nil {
+		p = readPage("physics", 308)
+	}
 	defer p.close()
 	if s == nil || g == nil || p == nil {
 		return
@@ -94,11 +104,13 @@ func connect() {
 		name := strings.TrimSpace(s.str(134)+" "+s.str(524)) + " / " + s.str(68)
 		f := Frame{Sample{d, float64(g.i(140)) / 1000, p.f(28), p.f(8), p.f(4), Sensors{X: g.f(252), Z: g.f(260), Fuel: p.f(12), Steer: p.f(24), Core: [4]float64{p.f(152), p.f(156), p.f(160), p.f(164)}, Total: g.i(172), Grip: g.f(280), Compound: g.str(176)}}, name, length, g.i(132), p.i(244) > 2 || g.i(160) != 0 || g.i(276) != 0 || g.f(264) > 0}
 		readDynamics(&f.Sensors, p, s, g)
+		chassis := readChassis(p)
 		if g.i(0) != id || f.T < 0 {
 			continue
 		}
 		mu.Lock()
 		if !(c.seen && c.Name == name && ((f.N == c.N && c.D > length*.9 && d < 20 && f.T > 2) || (f.N == c.N+1 && d > length-20 && f.T < 1))) {
+			c.vehicleData.packet = chassis
 			c.feed(f)
 		}
 		mu.Unlock()
@@ -117,8 +129,8 @@ func watchParent(pid uint32) {
 	}()
 }
 
-// Original AC shared memory, not ACC. The physics page ends here after
-// localAngularVel[3]. Gear 0 / 1 / 2 in AC means reverse / neutral / first.
+// Original AC shared memory. The first 308 bytes include localAngularVel[3].
+// Gear 0 / 1 / 2 in AC means reverse / neutral / first.
 func readDynamics(dst *Sensors, p, s, g pageData) {
 	if len(g) >= 272 {
 		dst.Flag = g.i(268)

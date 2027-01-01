@@ -33,6 +33,7 @@ func (c *Coach) updateStint() {
 	}
 	if !r.initialized || r.compound != c.Compound || c.InPit || r.wasInPit {
 		r.cleanTimes = nil
+		r.plan = racePlan{}
 		r.compound = c.Compound
 		r.wearStart = wear
 		info.Stint = 0
@@ -42,6 +43,10 @@ func (c *Coach) updateStint() {
 		if len(a) > 0 && r.lastAccepted != &a[0] {
 			r.lastAccepted = &a[0]
 			if !c.InPit && a[0].Compound == c.Compound {
+				if r.plan.acceptedLap+1 != c.N {
+					r.cleanTimes = nil
+				}
+				r.plan.acceptedLap = c.N
 				info.Stint++
 				r.cleanTimes = append(r.cleanTimes, a[len(a)-1].T)
 				if len(r.cleanTimes) > 6 {
@@ -107,7 +112,7 @@ func (c *Coach) pitAdvice() {
 	case saving <= 0:
 		info.FuelTip = "On target for a one-lap reserve."
 	case saving <= 8:
-		info.FuelTip = fmt.Sprintf("Aim for %.2f litres per lap. Lift %.0f metres before your usual brake point on long straights.", target, math.Min(60, 20+5*saving))
+		info.FuelTip = fmt.Sprintf("Aim for %.2f litres per lap. Lift %.0f metres before your usual brake point on long straights.", target, liftDistance(saving))
 	default:
 		info.FuelTip = "Plan a fuel stop for a full reserve. Lift and coast alone may be insufficient."
 	}

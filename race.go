@@ -11,6 +11,8 @@ type RaceGap struct {
 	Metres, Seconds, Closing, Catch float64
 }
 type RaceInfo struct {
+	Rows                                                                  [][2]string
+	Hint                                                                  string
 	Spotter, Traffic, FuelTip, TyreTip, DamageTip, PitTip, StopComparison string
 	Ahead, Behind                                                         RaceGap
 	WearLoss                                                              float64
@@ -18,6 +20,7 @@ type RaceInfo struct {
 }
 
 type raceTracker struct {
+	plan         racePlan
 	next         time.Time
 	lastFrame    time.Time
 	front, rear  gapWatch
@@ -190,5 +193,6 @@ func (c *Coach) updateRace() {
 	c.traffic(latest, now)
 	c.updateStint()
 	c.pitAdvice()
+	c.raceInsights(now)
 	r.lastLap, r.lastTime, r.initialized, r.wasInPit = c.N, c.T, true, c.InPit
 }

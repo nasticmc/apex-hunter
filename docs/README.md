@@ -7,13 +7,13 @@ The plugin previews simulate Assetto Corsa using sample telemetry. Dashboard cap
 | Screen | What to try |
 | --- | --- |
 | [Adaptive pace line](screens/Pace.png) | Read the left block first, then scan ahead in 10 m steps. |
-| [Live](screens/Live.png) | Follow the blue ghost marker alongside your personal delta. |
+| [Live](screens/Live.png) | Check the flag, gear forecast and load relative to your reference. |
 | [Library](screens/Library.png) | Choose an imported target or a previous lap. |
 | [Replay](screens/Replay.png) | Seek to a braking zone and compare pedal traces. |
-| [Engineer](screens/Engineer.png) | Review the previous lap and choose a training drill. |
-| [Strategy](screens/Strategy.png) | Check fuel and simulated nearby traffic. |
+| [Engineer](screens/Engineer.png) | Compare the last corner with the quickest comparable zone. |
+| [Strategy](screens/Strategy.png) | Review the race outlook and four-wheel telemetry. |
 | [History](screens/History.png) | Compare sessions or export a lap. |
-| [Garage](screens/Garage.png) | Record a setup experiment. |
+| [Garage](screens/Garage.png) | Review driving habits and record a setup experiment. |
 | [Settings](screens/Settings.png) | Set voice preferences and check network access. |
 | [Mobile](screens/Mobile.png) | Review the live dashboard at a phone width of 390 pixels. |
 

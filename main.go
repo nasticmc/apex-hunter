@@ -41,6 +41,8 @@ type Zone struct {
 	Done                           bool
 }
 type State struct {
+	Vehicle  VehicleInfo
+	Intel    DriverIntel
 	Brake    BrakeCue
 	Ghost    GhostInfo
 	Race     RaceInfo
@@ -59,9 +61,11 @@ type State struct {
 	Saved           string
 }
 type Coach struct {
-	bestZones []Zone
-	ghost     *archivedLap
-	raceData  raceTracker
+	vehicleData vehicleTracker
+	driverData  driverTracker
+	bestZones   []Zone
+	ghost       *archivedLap
+	raceData    raceTracker
 	State
 	burns            []float64
 	history          []Lap
@@ -159,9 +163,11 @@ func (c *Coach) file() string {
 func (c *Coach) feed(f Frame) {
 	lastPacket.Store(time.Now().UnixMilli())
 	defer c.updateGhost()
+	defer c.updateDriver()
+	defer c.updateVehicle()
 	defer c.updateRace()
 	if f.Name != c.Name || math.Abs(f.Length-c.Length) > 2 {
-		*c = Coach{dir: c.dir, State: State{Frame: f, Demo: c.Demo, Seq: c.Seq}}
+		*c = Coach{dir: c.dir, vehicleData: vehicleTracker{packet: c.vehicleData.packet}, State: State{Frame: f, Demo: c.Demo, Seq: c.Seq}}
 		if !c.Demo {
 			c.profile(false)
 			data, _ := os.ReadFile(c.file())
@@ -176,6 +182,7 @@ func (c *Coach) feed(f Frame) {
 	if !c.seen || f.N != c.N || f.T < c.T-.5 {
 		accepted := c.seen && f.N == c.N+1 && !c.Invalid && c.D > c.Length-18 && len(c.cur) > 50
 		if accepted {
+			c.finishDriver()
 			c.finish()
 			recordHistory(c)
 			c.Last = c.Zones

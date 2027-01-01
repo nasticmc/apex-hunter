@@ -65,6 +65,24 @@ meter::-moz-meter-bar{background:var(--pedal)}
 [data-pace]{color:#55636d}
 [data-pace=R]{color:#ff5547}[data-pace=Y]{color:#ffdb42}[data-pace=G]{color:#49f784}
 #paceAction[data-pace=""]{color:#bccad0}
+.insight{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,222px),1fr));gap:9px;margin-top:12px}
+.insight>div{background:#0b1217;padding:14px;border-radius:8px;overflow-wrap:anywhere}
+.insight p{margin:6px 0 0;font-size:16px;line-height:1.4}
+#dashLive{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin:12px 0}
+#dashLive>div{padding:12px 16px;border:1px solid var(--edge);border-radius:8px;background:#131c21;min-width:0}
+#dashLive b{display:block;margin-top:5px;font-size:18px;overflow-wrap:anywhere}
+#dashLive meter{--pedal:var(--lime);height:12px}
+#dashLive [data-alert=true] meter{--pedal:#ff8666}
+#dashLive [data-alert=true] b{color:#ff986a}
+#flagName{letter-spacing:1px;color:#aebcc4}
+#flagName[data-flag=YELLOW],#flagName[data-flag=ORANGE]{color:#ffcf43}
+#flagName[data-flag=PENALTY],#flagName[data-flag=BLACK]{color:#ff906d}
+#flagName[data-flag=BLUE]{color:#71caff}
+#flagName[data-flag=GREEN]{color:var(--lime)}
+#flagName[data-flag=WHITE],#flagName[data-flag=CHEQUERED]{color:white}
+#cornerReport{border-top:2px solid var(--blue)}
+#vehicleData p{font-variant-numeric:tabular-nums}
+@media(max-width:680px){#dashLive{grid-template-columns:1fr 1fr;gap:6px}#dashLive>div{padding:10px}#shiftBox{grid-column:1/-1;grid-row:2}#dashLive b{font-size:16px}.insight{grid-template-columns:1fr}}
 </style><main>
 <header><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 60" role="img" aria-label="Apex Hunter"><path fill="#f6f8f9" fill-rule="evenodd" d="M1 55 44 10H65L64 31H51V21L38 32H55L55 41H29L14 55ZM61 19H76L70 33H86L92 19H108L92 57H77L82 43H66L60 57H44Z"/><path fill="#aaff19" d="M11 57 54 36Q56 35 55 33Q54 30 57 29L108 1 62 32Q60 33 61 35Q63 38 59 40L29 57Z"/><g fill="#f6f8f9" fill-rule="evenodd" transform="translate(131 24) skewX(-17) scale(1.04)"><path transform="translate(0 0)" d="M0 20 6 0H18L24 20H17L16 16H8L7 20ZM10 11H14L12 4Z"/><path transform="translate(26 0)" d="M0 0H18Q22 0 22 4V10Q22 14 18 14H7V20H0ZM7 5V9H15V5Z"/><path transform="translate(50 0)" d="M0 0H21V5H7V8H19V12H7V15H21V20H0Z"/><path transform="translate(73 0)" d="M0 0H8L12 6 16 0H24L16 10 24 20H16L12 14 8 20H0L8 10Z"/><path transform="translate(106 0)" d="M0 0H7V7H15V0H22V20H15V13H7V20H0Z"/><path transform="translate(130 0)" d="M0 0H7V15H15V0H22V16Q22 20 18 20H4Q0 20 0 16Z"/><path transform="translate(154 0)" d="M0 0H7L16 11V0H22V20H15L6 9V20H0Z"/><path transform="translate(178 0)" d="M0 0H22V6H14V20H7V6H0Z"/><path transform="translate(202 0)" d="M0 0H21V5H7V8H19V12H7V15H21V20H0Z"/><path transform="translate(225 0)" d="M0 0H18Q22 0 22 4V9Q22 13 18 13L23 20H15L11 14H7V20H0ZM7 5V9H15V5Z"/></g></svg></strong><div class=line><button id=mic>Ask engineer</button><button id=voice>Enable voice</button></div></header>
 <nav id=nav></nav>
@@ -72,6 +90,11 @@ meter::-moz-meter-bar{background:var(--pedal)}
 <div id=Live>
 <h1 id=nameplate>Connecting…</h1><div class=line><b id=statusText></b><small id=saved></small></div>
 <div class=metrics><div><label>Speed · km/h</label><output id=speed></output></div><div><label id=lap>Lap</label><output id=timer></output></div><div><label>Reference</label><output id=best></output></div><div><label>Delta · s</label><output id=delta></output></div></div>
+<div id=dashLive>
+<div><small>Race control</small><b id=flagName>Offline</b></div>
+<div id=shiftBox><small>Gear forecast</small><b id=gearCue>Learning</b><meter id=shiftMeter aria-label="Progress to learned shift point"></meter></div>
+<div id=loadBox title="Combined acceleration relative to previous high loads at similar speeds"><small>Learned grip</small><b id=loadPct>Learning</b><meter id=loadMeter aria-label="Relative load"></meter></div>
+</div>
 <article class=target id=ghostLive hidden><div class=line><small id=ghostName></small><a href="#Library">Change ghost</a></div><div id=ghostFields class=fields></div><p id=ghostHint></p></article>
 <article id=pacePanel aria-label="Adaptive pace line"><div class=line><b id=paceAction>STANDBY</b><span id=paceDetail></span></div>
 <div id=paceStrip></div><div class=line><small>Now</small><small>Pace line · 10 m steps</small><small>+110 m</small></div></article>
@@ -83,6 +106,7 @@ meter::-moz-meter-bar{background:var(--pedal)}
 <article><div class=line><small>Lap position &nbsp; / &nbsp; braking zones</small><small id=dist></small></div><div id=road></div><div class=line><small id=countdown></small><span id=estimate></span></div><section class=pedals><label>Brake <b id=brPct></b><meter id=br></meter></label><label>Best lap brake <b id=pbPct></b><meter id=pb></meter></label><label>Throttle <b id=gasPct></b><meter id=gas></meter></label></section></article>
 </div>
 <div id=Engineer hidden>
+<article id=cornerReport><small>Latest corner report</small><h2 id=reportZone></h2><div id=cornerData class=insight></div></article>
 <article><div class=line><small>Training mode</small><select id=mode><option>Adaptive</option><option>Hotlap</option><option>Consistency</option><option>Braking</option><option>Corner</option><option>Endurance</option><option>Race</option></select></div><h2 id=planmode></h2><p id=summary></p><div class=tools><label>Corner name<input maxlength=48 id=nickname placeholder="e.g. Variante Alta"></label><button id=saveMode>Apply to radio</button></div><small id=details></small></article>
 <article><div class=line><small>Stint · latest six clean laps</small><small id=range></small></div><div id=stint></div><p id=ideal></p><small>Practice focus</small><p id=focus></p></article>
 <article><div class=line><small>Braking model</small><select id=corner aria-label="Select braking zone"></select></div>
@@ -90,10 +114,12 @@ meter::-moz-meter-bar{background:var(--pedal)}
 </article>
 <article><small>Vehicle dynamics · selected zone</small><div class=fields id=dyn></div><p id=dynamicAdvice></p></article><div class=line><h2>Braking analysis</h2><button id=toggle>Previous lap</button></div><div id=rows></div>
 </div>
-<div id=Strategy hidden><section class=pair>
+<div id=Strategy hidden>
+<article><small>Race outlook · estimates</small><h2 id=raceHint></h2><div id=raceData class=insight></div></article><section class=pair>
 <article><small>Fuel strategy</small><h2 id=fuel></h2><p id=plan></p><small id=burn></small></article>
 <article><small id=compound>Tyre core temperatures</small><div id=wheels></div><small id=surface></small></article>
 </section>
+<article><small>Vehicle telemetry</small><p class=legend>Wheel order · front left / front right / rear left / rear right</p><div id=vehicleData class=insight></div></article>
 <article><small>Race engineer</small><div id=opponents class=fields></div><p id=pitTips></p><p id=tyreTips></p><p id=damage></p></article></div>
 <div id=Replay hidden>
 <div class=tools><label>Driven lap<select id=lapA></select></label><label>Compare with<select id=lapB></select></label><button id=loadLap>Load</button><a id=export>Export lap</a></div>
@@ -119,7 +145,7 @@ meter::-moz-meter-bar{background:var(--pedal)}
 <div class=tools><label>Car and circuit<select id=combo></select></label><label>Session<select id=session></select></label><button id=refresh>Refresh</button><button id=importButton>Import lap</button><input type=file id=importFile hidden accept=".json,.csv,.tsv"></div>
 <article><small>Progress · fastest recorded lap by period</small><select id=period><option>Week</option><option>Month</option></select><canvas id=progress></canvas><p id=trend></p></article>
 <article><small>Session report</small><p id=reportText></p><div id=laps></div></article></div>
-<div id=Garage hidden><article><div class=line><small>Driver profile · all combinations</small><small id=sample></small></div><div id=habits></div></article>
+<div id=Garage hidden><article><small>Driving DNA · clean laps</small><div id=habitData class=insight></div></article><article><div class=line><small>Driver profile · all combinations</small><small id=sample></small></div><div id=habits></div></article>
 <article><small>Setup experiment · current car</small><p id=setup></p><h2 id=car></h2><textarea id=notes rows=8 placeholder="Setup, tyre pressures and handling notes"></textarea><button id=saveNotes>Save notes</button></article></div>
 <div id=Settings hidden><article><h2>Radio</h2><div class=tools>
 <label>Frequency<select id=verbosity><option>Normal</option><option>Quiet</option><option>Detailed</option></select></label><label>Browser delivery<select id=tone><option>Calm</option><option>Neutral</option><option>Urgent</option></select></label><label>Browser voice<select id=voices></select></label>
@@ -214,6 +240,6 @@ put('call',spot||lastCall||(s.Best?'Listening for the next call':'Complete a cle
 if(seq>=0&&seq!==s.Seq&&voice&&!config.Native&&s.Message)speak(s.Message);seq=s.Seq
 panel(s,(prev?s.Last:z)||[])
 $('rows').innerHTML=((prev?s.Last:z)||[]).map((q,i)=>'<div class=row><div>Z'+(i+1)+' · '+Math.round(q.Mark)+' m</div><b class="'+(q.Loss>0?'loss':'')+'">'+(q.Done?signed(q.Loss)+' s':'—')+'</b><span>'+(q.Done?((Math.abs(q.Offset)<.5?'On marker. ':q.Offset+q.Mark>=0?Math.round(Math.abs(q.Offset))+' m '+(q.Offset>0?'late':'early')+'. ':'')+q.Advice):'Awaiting exit')+'</span></div>').join('')||(prev?'No previous comparison yet.':'No reference braking zones yet.')
-}catch(e){console.error(e);renderPace(null);$('radio').classList.remove('warning');put('channel','Engineer');put('call','Waiting for telemetry');$('timing').dataset.kind='';put('brakeCue','Offline');put('zoneLabel','Brake timing');put('statusText','Disconnected · check the in-game Apex Hunter app')}
+}catch(e){console.error(e);pitWall(null);renderPace(null);$('radio').classList.remove('warning');put('channel','Engineer');put('call','Waiting for telemetry');$('timing').dataset.kind='';put('brakeCue','Offline');put('zoneLabel','Brake timing');put('statusText','Disconnected · check the in-game Apex Hunter app')}
 setTimeout(update,150)}
 </script><script src="/app.js"></script></html>

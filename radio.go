@@ -111,6 +111,9 @@ func (c *Coach) alert(msg string) {
 	}
 }
 func (c *Coach) say(msg string) {
+	if c.Flag != 0 && c.Flag != 7 && strings.HasPrefix(msg, "Zone ") {
+		return
+	}
 	if c.Race.Spotter != "" {
 		return
 	}
@@ -149,8 +152,16 @@ func (c *Coach) lapReport() {
 	}
 }
 func (c *Coach) feedback(i int, z Zone) {
-	if radio.Mode == "Race" && z.Loss < .4 {
+	if radio.Mode == "Race" && math.Max(z.Loss, z.Fast.Gain) < .4 {
 		return
+	}
+	if radio.Mode != "Endurance" && radio.Mode != "Race" && radio.Detail != "Quiet" {
+		if report, ok := c.cornerReport(z); ok {
+			if cue := report.voiceCue(); cue != "" {
+				c.say(fmt.Sprintf("Zone %d. %s", i+1, cue))
+				return
+			}
+		}
 	}
 	if z.Fast.Gain >= .09 && radio.Mode != "Endurance" {
 		c.say(fmt.Sprintf("Zone %d. Lost %.2f seconds. Best stop %.0f metres, peak %.0f percent.", i+1, z.Fast.Gain, z.Fast.Mark, 100*z.Fast.Peak))

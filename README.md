@@ -7,7 +7,7 @@
 
 Apex Hunter coaches you through timed laps in the original Assetto Corsa on Windows x64. Learn where you lost time, compare pedal traces and hear the engineer without opening a browser.
 
-**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md)
+**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md) · [Project plan](plan.md)
 
 ## Assetto Corsa in-game app
 
@@ -16,9 +16,9 @@ Apex Hunter coaches you through timed laps in the original Assetto Corsa on Wind
 3. Start a practice session. Open **Apex Hunter** and **AH Brakes** from the right-hand app bar. Complete a clean flying lap to establish a reference.
 4. Open [the dashboard](http://127.0.0.1:8777) on the gaming PC to review a zone in **Engineer**. The dashboard is accessible on your local network by default. [Check access settings](#dashboard-access) before driving on a shared network.
 
-**Upgrading from 0.1.0?** Save any changes to `ApexHunter.py` before extracting the new files. Reapply custom settings to the updated script. Saved laps and radio preferences stay in `%APPDATA%\ApexCoach`.
+**Upgrading?** Save any changes to `ApexHunter.py` before extracting the new files. Reapply custom settings to the updated script. Saved laps and radio preferences stay in `%APPDATA%\ApexCoach`.
 
-![Simulated layout of the seven Apex Hunter windows](docs/screens/Panels.png)
+![Simulated layout of the nine Apex Hunter windows](docs/screens/Panels.png)
 
 *Simulated plugin layout with sample telemetry. Test the unsigned app in practice before relying on it in a race.*
 
@@ -28,11 +28,22 @@ Open each window independently from the right-hand app bar. Drag the header to p
 | --- | --- |
 | Apex Hunter | Engineer or priority spotter call, brake timing, delta, fuel and dashboard address |
 | AH Pedals | Throttle, brake, clutch, handbrake and centred steering |
+| AH Flags | Latest reported flag with a large text label and colour swatches |
+| AH Dash | Reference gear, learned shift lights, relative grip load and race strategy hints |
 | AH Pace | Adaptive speed cue and the next 110 m of your reference lap |
 | AH Brakes | Countdown to the personal-best brake marker, live input in coral and best-lap input in blue at the same track position |
 | AH Laps | Lap number, current, last and session best times, plus delta to your coaching reference |
 | AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
 | AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
+
+## Driver intelligence
+
+On the development branch, start with **AH Dash** and **AH Flags** in the app bar. Each window can be hidden independently. The flag panel mirrors the simulator feed. Always follow the game’s race control messages.
+
+- **Live** shows the reference corner gear and learns shift RPM from repeatable full-throttle upshifts. The grip percentage compares your combined acceleration with previous high loads at similar speeds. It can exceed 100%.
+- **Engineer** shows your latest corner report. Compare the braking point, pedal peak, minimum speed, throttle pickup and exit with the quicker trace.
+- **Strategy** lists [vehicle readings](docs/VEHICLE.md) in front-left, front-right, rear-left, rear-right order. The [race outlook](race.md#reading-the-live-race-estimates) estimates stop windows and pace loss. Select Race or Endurance mode for extra calls.
+- **Garage** tracks [driving habits](docs/DRIVER.md) from completed clean laps. Use the sample counts to decide which patterns to practise.
 
 ## Reading the pace line
 

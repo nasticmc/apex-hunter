@@ -165,7 +165,34 @@ function circle(s){
  trail.forEach(([a,b],i)=>{g.globalAlpha=(i+1)/trail.length;dot(g,a,b,3,green)})
  put('gs',s.LatG.toFixed(2)+' lateral · '+s.LongG.toFixed(2)+' longitudinal · rings 1 / 2 g')
 }
+// Hide time-sensitive recommendations as soon as the game feed goes stale.
+function pitWall(s){
+ const fresh=s && s.Age>=0 && s.Age<500 && (s.Status==='Recording'||s.Status==='Learning reference'||s.Status==='Waiting for a clean lap start')
+ const live=fresh?s:null, intel=live?.Intel
+ const gear=live&&!live.Invalid&&!live.InPit&&!live.Race.Spotter&&[0,7].includes(live.Flag||0)?intel:null
+ const load=live?.Vehicle?.GripValid?live.Vehicle.GripPct:null
+ const flag=live?.FlagLabel||'OFFLINE'
+ put('flagName',flag)
+ $('flagName').dataset.flag=flag
+ put('gearCue',gear?.Shift?'SHIFT UP':gear?.GearHint||(gear?'Learning':'—'))
+ $('shiftMeter').value=gear?.Progress||0
+ $('shiftBox').dataset.alert=!!gear?.Shift
+ put('loadPct',load==null?(fresh?'Learning':'—'):Math.round(load)+'%')
+ $('loadMeter').value=load==null?0:load/100
+ $('loadBox').dataset.alert=load>=100
+ if(tab==='Engineer'){
+  put('reportZone',intel?.Title||(fresh?'Complete a braking zone':'Waiting for telemetry'))
+  fields('cornerData',intel?.Rows||[])
+ }
+ if(tab==='Strategy'){
+  put('raceHint',(gear&&live?.Race.Hint)||(fresh?'Monitoring stint':'Waiting for telemetry'))
+  fields('raceData',live?.Race.Rows||[])
+  fields('vehicleData',live?.Vehicle.Rows||[])
+ }
+ if(tab==='Garage'&&s)fields('habitData',s.Intel.Habits?.length?s.Intel.Habits:[['Learning','Complete clean laps to record driving habits.']])
+}
 function liveUpdate(s){
+ pitWall(s)
  state=s
  renderGhost(s)
  const key=s.Name+'|'+s.Best+'|'+s.N

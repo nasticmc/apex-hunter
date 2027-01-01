@@ -80,9 +80,10 @@ func dashboard(w http.ResponseWriter, r *http.Request) {
 		data, err := json.Marshal(struct {
 			State
 			Guide       Guide
+			FlagLabel   string
 			Age         int64
 			NativeError bool
-		}{c.State, c.guide(), packetAge(), nativeFailed.Load()})
+		}{c.State, c.guide(), flagLabel(c.Flag), packetAge(), nativeFailed.Load()})
 		mu.Unlock()
 		if err != nil {
 			http.Error(w, "Telemetry unavailable", 503)
@@ -115,6 +116,11 @@ func addresses(bind string, port int) []string {
 
 // A small local text snapshot works with AC's embedded Python without socket extensions.
 type hudData struct {
+	FlagLabel, StrategyHint, GearHint          string
+	GearTarget                                 int
+	Shift                                      bool
+	ShiftProgress                              float64
+	Grip                                       *float64
 	Guide                                      Guide
 	MaxRPM                                     int
 	Range, Tyres                               string
@@ -133,6 +139,18 @@ func hudSnapshot(s State, age int64, addr, problem string) hudData {
 	if age < 0 || age >= 500 {
 		h.Message = "Waiting for live telemetry"
 		return h
+	}
+	h.FlagLabel = flagLabel(s.Flag)
+
+	if s.Vehicle.GripValid {
+		h.Grip = &s.Vehicle.GripPct
+	}
+	if !s.Invalid && !s.InPit && s.Race.Spotter == "" && (s.Flag == 0 || s.Flag == 7) {
+		h.StrategyHint = s.Race.Hint
+		h.GearTarget = s.Intel.Gear
+		h.GearHint = s.Intel.GearHint
+		h.Shift = s.Intel.Shift
+		h.ShiftProgress = s.Intel.Progress
 	}
 	h.MaxRPM = s.MaxRPM
 	h.Fuel = fmt.Sprintf("%.1f", s.Fuel)

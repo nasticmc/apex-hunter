@@ -50,6 +50,7 @@ def show(name, value, color=WHITE):
 def display(data):
     global alert, telemetry
     telemetry = data
+    dashboard(data)
     guide = data.get("Guide", {})
     pace = guide.get("Pace", {})
     strip = pace.get("Strip", "")
@@ -154,7 +155,58 @@ def draw_pace(deltaT):
              COLORS.get(code, (.2, .25, .3)))
 
 
+FLAG_COLORS = {"YELLOW": (1, .86, .1), "BLUE": BLUE, "BLACK": WHITE,
+               "WHITE": WHITE, "CHEQUERED": WHITE, "PENALTY": CORAL,
+               "GREEN": LIME, "ORANGE": GOLD}
+
+
+def draw_flags(deltaT):
+    flag = telemetry.get("FlagLabel")
+    if flag not in FLAG_COLORS:
+        return
+    for x in (18, 338):
+        if flag == "CHEQUERED":
+            for i in range(6):
+                for j in range(3):
+                    quad(x+i*10, 50+j*10, 10, 10, WHITE if (i+j)%2 else (0, 0, 0))
+        else:
+            quad(x, 50, 60, 30, FLAG_COLORS[flag])
+            if flag == "BLACK":
+                quad(x+2, 52, 56, 26, (0, 0, 0))
+
+
+def draw_dash(deltaT):
+    progress = telemetry.get("ShiftProgress", 0)
+    for i in range(12):
+        color = (.16, .23, .26)
+        if telemetry.get("Shift"):
+            color = CORAL
+        elif progress >= (i+1)/12.0:
+            color = LIME if i < 8 else GOLD
+        quad(16 + 24*i, 109, 21, 11, color)
+
+
+def dashboard(data):
+    flag = data.get("FlagLabel") or "OFFLINE"
+    show("flag", flag, FLAG_COLORS.get(flag, GREY))
+    grip = data.get("Grip")
+    show("grip", "-" if grip is None else "%.0f%%" % grip,
+         GOLD if grip is not None and grip >= 100 else WHITE)
+    show("target", str(data.get("GearTarget") or "-"), LIME)
+    hint = data.get("GearHint") or "Awaiting gear data"
+    show("shift", "SHIFT UP" if data.get("Shift") else hint[:34],
+         CORAL if data.get("Shift") else GREY)
+    show("strategy", (data.get("StrategyHint") or "Awaiting race data")[:32])
+
+
 def make_panels():
+    window = make_panel("Flags", 416, 94, draw_flags)
+    field("flag", 79, 44, 258, 29, "center", window)
+    window = make_panel("Dash", 320, 236, draw_dash)
+    field("target", 16, 62, 128, 31, "left", window)
+    field("grip", 170, 62, 134, 31, "left", window)
+    field("shift", 16, 132, 288, 15, "left", window)
+    field("strategy", 16, 199, 288, 16, "left", window)
     window = make_panel("Pace", 416, 132, draw_pace)
     field("action", 16, 42, 188, 25, "left", window)
     field("difference", 184, 49, 215, 15, "right", window)
