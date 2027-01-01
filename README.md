@@ -7,7 +7,7 @@
 
 Apex Hunter coaches you through timed laps in the original Assetto Corsa on Windows x64. Learn where you lost time, compare pedal traces and hear the engineer without opening a browser.
 
-**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · **[Android APK](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-Dash.apk)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md) · [Project plan](plan.md)
+**[Download the latest plugin ZIP](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip)** · **[Android APK](https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-Dash.apk)** · [Release notes](https://github.com/nasticmc/apex-hunter/releases/latest) · [Screenshots](docs/README.md) · [Project plan](plan.md) · [Website](https://nasticmc.github.io/apex-hunter/)
 
 ## Assetto Corsa in-game app
 
@@ -35,6 +35,12 @@ Open each window independently from the right-hand app bar. Drag the header to p
 | AH Laps | Lap number, current, last and session best times, plus delta to your coaching reference |
 | AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
 | AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
+
+## Review saved laps without starting Assetto Corsa
+
+In the development build, double-click `apps\python\ApexHunter\ApexHunter.exe` or run it with `--review`. Use the same Windows account as your driving sessions. The local browser opens **History**. Choose a car, layout and session, then select **Replay** to compare traces or **Export** to save the lap.
+
+Review mode reads your usual archive without starting the radio or simulator feed. It listens only on your PC, on a separate port. **Stop review** shuts it down. Closing the tab allows it to time out after 15 minutes without requests. The in-game plugin continues to launch in live mode.
 
 ## Android dashboard
 

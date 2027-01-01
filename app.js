@@ -1,5 +1,6 @@
 'use strict'
-const tabs=['Live','Engineer','Strategy','Replay','Library','History','Garage','Settings']
+const reviewing=document.documentElement.hasAttribute('data-review')
+const tabs=reviewing?['History','Replay']:['Live','Engineer','Strategy','Replay','Library','History','Garage','Settings']
 let tab='Live',state={},ref=[],config={},recordings=[],A,B,playing=false,cacheKey='',noteCar='',lastDraw=0
 const green='#c1fb61',blue='#77c5ff',red='#ff906d',grey='#435059'
 function notify(m){put('notice',m)}
@@ -21,7 +22,7 @@ function choose(id,items,selected=$(id).value){
  if(items.some(([v])=>String(v)===String(selected)))el.value=selected
 }
 function route(){
- tab=location.hash.slice(1);if(!tabs.includes(tab))tab='Live'
+ tab=location.hash.slice(1);if(!tabs.includes(tab))tab=tabs[0]
  for(const k of tabs){$(k).hidden=k!==tab;$('tab'+k).classList.toggle('on',k===tab)}
  window.scrollTo(0,0);notify('');playing=false;put('play','Play')
  if(tab==='History'||tab==='Replay')library()
@@ -437,4 +438,23 @@ async function checkVersion(){
 }
 $('updates').checked=localStorage.checkUpdates==='yes'
 $('updates').onchange=()=>{localStorage.checkUpdates=$('updates').checked?'yes':'no';checkVersion()}
-route();update();if($('updates').checked)setTimeout(checkVersion,2000)
+if(reviewing){
+ document.title='Apex Hunter · Session review'
+ $('Live').hidden=true
+ $('importButton').hidden=true
+ document.querySelector('header .line').remove()
+ const stop=document.createElement('button')
+ stop.textContent='Stop review'
+ document.querySelector('header').append(stop)
+ put('diag','Session review · Saved laps on this PC · Read only')
+ const ping=setInterval(()=>fetch('/ping').catch(()=>notify('Review server stopped. Open ApexHunter.exe to restart.')),30000)
+ stop.onclick=async()=>{
+  await api('exit',{})
+  clearInterval(ping)
+  document.querySelector('main').textContent='Review stopped. You can close this tab.'
+ }
+}else{
+ update()
+ if($('updates').checked)setTimeout(checkVersion,2000)
+}
+route()

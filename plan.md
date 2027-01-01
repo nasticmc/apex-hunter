@@ -4,6 +4,12 @@
 
 Use this file when starting a feature or preparing a release. Record the user-visible result, the evidence for it and the remaining checks. A checked development item means implemented and tested locally. Only tagged releases belong in the release history.
 
+## Development and site
+
+- [x] Publish the [project site](https://nasticmc.github.io/apex-hunter/) with download links, a screenshot gallery and setup instructions. [Maintenance](site/README.md)
+- [x] Add local session review on `dev`. Verified two stored sample laps, comparison playback and clean shutdown without the simulator.
+- [ ] Check launching the review helper from Explorer on Windows alongside an active game session.
+
 ## Released
 
 | Version | What shipped |

@@ -207,6 +207,7 @@ func main() {
 	bind := flag.String("bind", "0.0.0.0", "IPv4 address for the dashboard")
 	port := flag.Int("port", 8777, "dashboard TCP port")
 	parent := flag.Uint("parent", 0, "Assetto Corsa process ID")
+	review := flag.Bool("review", false, "open saved laps on this PC without the simulator")
 	flag.BoolVar(&c.Demo, "demo", false, "synthetic telemetry")
 	flag.Parse()
 	password = os.Getenv("APEX_HUNTER_PASSWORD")
@@ -217,6 +218,21 @@ func main() {
 	c.dir = filepath.Join(dir, "ApexCoach")
 	if err := os.MkdirAll(c.dir, 0700); err != nil {
 		panic(err)
+	}
+	if *review || len(os.Args) == 1 {
+		if *parent != 0 || c.Demo {
+			panic("Review cannot run with --demo or --parent")
+		}
+		reviewPort := 0
+		flag.Visit(func(f *flag.Flag) {
+			if f.Name == "port" {
+				reviewPort = *port
+			}
+		})
+		if err := runReview(reviewPort); err != nil {
+			panic(err)
+		}
+		return
 	}
 	c.Status = "Waiting for Assetto Corsa"
 	path := filepath.Join(c.dir, fmt.Sprintf("hud-%d.txt", *parent))
