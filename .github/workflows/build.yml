@@ -55,9 +55,36 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Build and verify Android dashboard
+        env:
+          TAG: ${{ inputs.release }}
+          AH_KEYSTORE_BASE64: ${{ github.ref == 'refs/heads/main' && secrets.AH_KEYSTORE_BASE64 || '' }}
+          AH_KEYSTORE_PASSWORD: ${{ github.ref == 'refs/heads/main' && secrets.AH_KEYSTORE_PASSWORD || '' }}
+        run: |
+          bash android/build.sh "${TAG:-dev-${GITHUB_SHA:0:7}}"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Apex-Hunter-Android
+          path: dist/Apex-Hunter-Dash.apk
+          if-no-files-found: error
+          retention-days: 14
+
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.release != ''
-    needs: windows
+    needs: [windows, android]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -66,10 +93,14 @@ jobs:
         with:
           name: Apex-Hunter-AC-plugin
           path: plugin
+      - uses: actions/download-artifact@v7
+        with:
+          name: Apex-Hunter-Android
+          path: android
       - name: Create versioned release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release }}
         run: |
           (cd plugin && zip -qr ../Apex-Hunter-AC-plugin.zip apps content)
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes Apex-Hunter-AC-plugin.zip
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes Apex-Hunter-AC-plugin.zip android/Apex-Hunter-Dash.apk

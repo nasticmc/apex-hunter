@@ -76,6 +76,7 @@ input{accent-color:var(--lime)}
 </dialog>
 <script>
 'use strict'
+const android=location.hostname==='dash.invalid'
 const el=id=>document.getElementById(id)
 function clock(t){
  const ticks=Math.round(t*100)
@@ -170,6 +171,7 @@ function render(s){
 }
 let lock=null
 async function wake(){
+ if(android){fetch(prefs.keep&&!document.hidden?'awake':'sleep').catch(()=>{});return}
  if(!prefs.keep||document.hidden){await lock?.release();lock=null;return}
  if(!lock||lock.released)try{lock=await navigator.wakeLock?.request('screen')}catch{}
 }
@@ -188,14 +190,31 @@ window.addEventListener('beforeinstallprompt',e=>{
  e.preventDefault();el('install').hidden=false
  el('install').onclick=async()=>{await e.prompt();el('install').hidden=true}
 })
-if(isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>el('hint').textContent='Could not install the offline shell. Check the certificate and reload.')
+if(android){
+ el('full').textContent='Connect'
+ el('full').hidden=false
+ el('full').onclick=()=>location.assign('/connect')
+ document.querySelectorAll('a[href="/"]').forEach(a=>{a.href='/connect';a.setAttribute('aria-label','Connection');if(!a.querySelector('img'))a.textContent='Connect'})
+ el('hint').textContent='Use Connect to change your gaming PC or enter the plugin password. Only the address and layout are saved.'
+}
+if(!android&&isSecureContext&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>el('hint').textContent='Could not install the offline shell. Check the certificate and reload.')
+// The v0.3.0 plugin supplies the full pit-wall snapshot instead of /dash/live.
+function normalize(s){
+ if(!s.Race)return s
+ const pressure=s.Vehicle.Rows?.find(row=>row[0].startsWith('Tyre pressure'))?.[1].split(' / ').map(Number)
+ return {...s,Pressure:pressure?.length===4?pressure:[0,0,0,0],
+  FlagName:s.FlagLabel,Spotter:s.Race.Spotter,Hint:s.Race.Hint,GearHint:s.Intel.GearHint,
+  Shift:s.Intel.Shift,Valid:!s.Invalid&&s.Status==='Recording',GripValid:s.Vehicle.GripValid,GripPct:s.Vehicle.GripPct}
+}
 async function poll(){
  if(!document.hidden){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),850)
   try{
    const r=await fetch('live',{cache:'no-store',signal:controller.signal})
-   if(!r.ok)throw Error()
-   render(await r.json())
+   if(!r.ok){
+    render(null)
+    if(android)el('call').textContent=r.status===401?'Password required · tap Connect':r.status===404?'Tap Connect to enter PC address':'Check PC address and Wi-Fi · retrying'
+   }else render(normalize(await r.json()))
   }catch{render(null)}finally{clearTimeout(timer)}
  }
  setTimeout(poll,document.hidden?600:!last?1200:last.Age>=500?400:90)
