@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1013">
+<title>Apex Hunter — Race engineer for Assetto Corsa</title>
+<meta name="description" content="Free driving coach and telemetry dashboard for the original Assetto Corsa. Review braking, compare laps and turn an Android phone into a race dash.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><a href="#top"><img src="apex-hunter-dark.svg" width="210" height="33" alt="Apex Hunter"></a>
+<nav><a href="#tour">Screens</a><a href="#install">Setup</a><a href="https://github.com/nasticmc/apex-hunter">GitHub ↗</a></nav></header>
+<main id="top">
+<section class="hero">
+<div><small>Original Assetto Corsa　/　Windows x64</small>
+<h1>Find time<br>in every <em>corner.</em></h1>
+<p>See where you braked, how much speed you carried and what changed on your quickest lap. Hear the engineer from the cockpit or dig into your traces after the stint.</p>
+<div class="actions"><a class="cta" href="https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-AC-plugin.zip">↓　PC plugin ZIP</a><a class="cta alt" href="https://github.com/nasticmc/apex-hunter/releases/latest/download/Apex-Hunter-Dash.apk">↓　Android APK</a></div>
+<a class="muted" href="https://github.com/nasticmc/apex-hunter/releases/latest">Latest release &amp; installation notes ↗</a></div>
+<figure><div class="screen"><img src="screens/Dash.png" alt="Android dashboard showing gear, speed, RPM, lap time, delta, fuel and live pedal bars"></div>
+<figcaption>AH DASH　 /　 RACE PRESET　 /　 DEMO DATA</figcaption></figure>
+</section>
+<section class="strip"><b>AH PACE</b><div aria-hidden="true"></div><span>Brake</span><span>Maintain</span><span>Accelerate</span></section>
+<section id="tour"><small>01　/　Telemetry</small><h2>From the cockpit to the pit wall</h2>
+<div class="tour">
+<div class="choices">
+<button data-id="Live" aria-pressed="true">Pit wall<span>Follow the car around a learned track map. Check your delta and preview the next 110 metres.</span></button>
+<button data-id="Panels">In-game HUD<span>Arrange nine independent windows for pace, pedals, flags, nearby traffic and more.</span></button>
+<button data-id="Engineer">Corner coaching<span>Compare braking distance, peak pedal input, minimum speed and exit speed with a quicker run.</span></button>
+<button data-id="Replay">Lap replay<span>Choose two laps and scrub through their speed, brake, throttle, steering and gear traces.</span></button>
+<button data-id="Strategy">Race strategy<span>Check fuel range, estimated pit windows, tyre trends and closing traffic.</span></button>
+</div>
+<figure><a id="zoom" href="screens/Live.png" target="_blank" rel="noopener"><img id="shot" src="screens/Live.png" alt="Pit wall demo"></a><figcaption id="caption">Pit wall · simulated data · open full image ↗</figcaption></figure>
+</div></section>
+<section id="install"><small>02　/　Setup</small><h2>Your first session</h2>
+<div class="steps">
+<article><b>01　 /　 Install</b><h3>Merge two folders</h3><p>Close the game. Extract the plugin ZIP into the folder containing <code>acs.exe</code>, merging <code>apps</code> and <code>content</code>. Enable ApexHunter in UI Modules or Content Manager.</p></article>
+<article><b>02　 /　 Record</b><h3>Set a reference</h3><p>Start practice and open Apex Hunter from the right-hand app bar. Finish a clean flying lap. Repeat the same braking zone three times to help calibrate predictions.</p></article>
+<article><b>03　 /　 Connect</b><h3>Add a second screen</h3><p>On trusted Wi-Fi, open AH Dash on Android 8+ and enter the PC address shown in game. Or open that address in a browser. The phone app is optional.</p></article>
+</div>
+<details><summary>Which game and cars does it support?</summary><p>Designed for the original Assetto Corsa on Windows x64 and timed circuits with a start/finish line. Compatibility varies by car and telemetry channel. ACC and EVO are unsupported. Check guidance in practice before using it in a race.</p></details>
+<details><summary>Where does my telemetry go?</summary><p>The plugin stores laps on the gaming PC. The dashboard listens on port 8777 and shares data over unencrypted HTTP by default. Use a trusted private network, restrict firewall access and avoid port forwarding. This website has no access to your laps.</p></details>
+<details><summary>How do I upgrade?</summary><p>Back up custom Python settings before merging updated files. Your laps remain in the Windows user profile. The Windows helper is unsigned. A change of Android signing key requires uninstalling the previous APK, which clears phone preferences.</p></details>
+</section>
+</main>
+<footer><a href="https://github.com/nasticmc/apex-hunter#readme">Documentation ↗</a><a href="https://github.com/nasticmc/apex-hunter/blob/main/plan.md">Roadmap ↗</a><a href="https://github.com/nasticmc/apex-hunter/issues">Report an issue ↗</a></footer>
+<script>
+const buttons=document.querySelectorAll('[data-id]')
+for(const b of buttons)b.onclick=()=>{
+ for(const other of buttons)other.setAttribute('aria-pressed',String(other===b))
+ const name=b.firstChild.textContent,url='screens/'+b.dataset.id+'.png'
+ document.querySelector('#zoom').href=url
+ document.querySelector('#shot').src=url
+ document.querySelector('#shot').alt=name+' preview with simulated telemetry'
+ document.querySelector('#caption').textContent=name+' · simulated data · open full image ↗'
+}
+</script>
+</body></html>
