@@ -18,7 +18,7 @@ Apex Hunter coaches you through timed laps in the original Assetto Corsa on Wind
 
 **Upgrading from 0.1.0?** Save any changes to `ApexHunter.py` before extracting the new files. Reapply custom settings to the updated script. Saved laps and radio preferences stay in `%APPDATA%\ApexCoach`.
 
-![Simulated layout of the six Apex Hunter windows](docs/screens/Panels.png)
+![Simulated layout of the seven Apex Hunter windows](docs/screens/Panels.png)
 
 *Simulated plugin layout with sample telemetry. Test the unsigned app in practice before relying on it in a race.*
 
@@ -28,10 +28,21 @@ Open each window independently from the right-hand app bar. Drag the header to p
 | --- | --- |
 | Apex Hunter | Engineer or priority spotter call, brake timing, delta, fuel and dashboard address |
 | AH Pedals | Throttle, brake, clutch, handbrake and centred steering |
+| AH Pace | Adaptive speed cue and the next 110 m of your reference lap |
 | AH Brakes | Countdown to the personal-best brake marker, live input in coral and best-lap input in blue at the same track position |
 | AH Laps | Lap number, current, last and session best times, plus delta to your coaching reference |
 | AH Car | Speed, gear, RPM, shift bar, fuel, estimated range and tyre core temperatures in FL/FR then RL/RR order |
 | AH Radar | Your car in lime, facing up, with other cars within 15 m in blue. Amber indicates potential side overlap (0.8–5 m laterally and up to 5 m longitudinally). Rings are 5 m apart. |
+
+## Reading the pace line
+
+Open **AH Pace** from the app bar or follow the same strip on **Live**. The raised left block is your current instruction. Each step to the right previews another 10 m of the coaching reference. Grey blocks extend beyond the recorded lap. The signed number compares your speed with the reference in km/h.
+
+- **Green · SEND IT** — The reference driver used at least 80% throttle and your speed is close to or below theirs. Build power as grip allows.
+- **Yellow · MAINTAIN** — Balance the car, lift if needed and prepare for the next change.
+- **Red · BRAKE** — The reference is braking, or your extra speed calls for an earlier stop. A consistent braking model converts excess kinetic energy into up to 35 m of extra stopping distance.
+
+The strip follows progress around the circuit. It does not draw a path on the road or judge your lateral position. Standby suppresses cues for invalid laps, pits, reported caution flags, spotter overlap or incompatible conditions. The feed can miss hazards. Follow flags and check traffic before accelerating.
 
 ## Reading the brake guide
 

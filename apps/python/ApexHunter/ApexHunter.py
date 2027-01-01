@@ -51,6 +51,10 @@ def display(data):
     global alert, telemetry
     telemetry = data
     guide = data.get("Guide", {})
+    pace = guide.get("Pace", {})
+    strip = pace.get("Strip", "")
+    show("action", pace.get("Action") or "STANDBY", COLORS.get(strip[:1], GREY))
+    show("difference", pace.get("Detail") or "Waiting for data", GREY)
     show("countdown", guide.get("Countdown") or "Waiting for clean lap", LIME)
     show("guideTip", guide.get("Tip") or "Personal best by distance", GREY)
     show("bestBrake", "%.0f%%" % (100*guide["Best"]) if guide.get("Active") else "-", BLUE)
@@ -140,7 +144,22 @@ def make_panel(name, width, height, callback=None):
     return window
 
 
+COLORS = {"R": (1, .27, .25), "Y": (1, .84, .19), "G": (.26, 1, .47)}
+
+
+def draw_pace(deltaT):
+    strip = telemetry.get("Guide", {}).get("Pace", {}).get("Strip", "")
+    for i, code in enumerate(strip):
+        quad(16 + i*32, 81 if i == 0 else 86, 28, 21 if i == 0 else 16,
+             COLORS.get(code, (.2, .25, .3)))
+
+
 def make_panels():
+    window = make_panel("Pace", 416, 132, draw_pace)
+    field("action", 16, 42, 188, 25, "left", window)
+    field("difference", 184, 49, 215, 15, "right", window)
+    field("scale", 16, 108, 384, 11, "left", window)
+    show("scale", "NOW                         +10 m per block                       +110 m", GREY)
     window = make_panel("Pedals", 320, 320, draw_pedals)
     for i, key in enumerate(("gas", "brake", "clutch", "handbrake", "steering")):
         field(key, 178, 40 + 54*i, 126, 18, "right", window)

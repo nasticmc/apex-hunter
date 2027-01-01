@@ -6,6 +6,7 @@ The plugin previews simulate Assetto Corsa using sample telemetry. Dashboard cap
 
 | Screen | What to try |
 | --- | --- |
+| [Adaptive pace line](screens/Pace.png) | Read the left block first, then scan ahead in 10 m steps. |
 | [Live](screens/Live.png) | Follow the blue ghost marker alongside your personal delta. |
 | [Library](screens/Library.png) | Choose an imported target or a previous lap. |
 | [Replay](screens/Replay.png) | Seek to a braking zone and compare pedal traces. |

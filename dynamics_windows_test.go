@@ -24,9 +24,10 @@ func TestReadDynamicsACPages(t *testing.T) {
 	put(s, 416, 65)
 	binary.LittleEndian.PutUint32(g[8:], 2)
 	binary.LittleEndian.PutUint32(g[276:], 1)
+	binary.LittleEndian.PutUint32(g[268:], 2)
 	var out Sensors
 	readDynamics(&out, p, s, g)
-	if out.Gear != 3 || out.RPM != 7680 || out.MaxRPM != 8000 || out.LatG != -.75 || out.LongG != .5 || out.Yaw != -.25 || out.WheelKmh[0] != 90 || out.Wear[3] != 97 || out.Damage[4] != 3 || out.Tank != 65 || !out.RaceSession || !out.InPit {
+	if out.Flag != 2 || out.Gear != 3 || out.RPM != 7680 || out.MaxRPM != 8000 || out.LatG != -.75 || out.LongG != .5 || out.Yaw != -.25 || out.WheelKmh[0] != 90 || out.Wear[3] != 97 || out.Damage[4] != 3 || out.Tank != 65 || !out.RaceSession || !out.InPit {
 		t.Fatal(out)
 	}
 }

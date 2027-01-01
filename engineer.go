@@ -9,6 +9,7 @@ import (
 )
 
 type Sensors struct {
+	Flag                    int `json:",omitempty"`
 	Gear, RPM, MaxRPM       int
 	LatG, LongG, Yaw        float64
 	WheelSlip, WheelKmh     [4]float64

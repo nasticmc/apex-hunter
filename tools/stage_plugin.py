@@ -9,10 +9,10 @@ output = root / "dist" / "Apex-Hunter-AC-plugin"
 
 files = [app / name for name in (
     "ApexHunter.py", "ApexHunter.exe", "icons/Apex Hunter.png",
-    "panel.png", "spotter.png", "Car.png", "Laps.png", "Pedals.png", "Radar.png", "Brakes.png",
+    "panel.png", "spotter.png", "Car.png", "Laps.png", "Pedals.png", "Radar.png", "Brakes.png", "Pace.png",
 )]
 files += [icons / f"{name}_{state}.png"
-          for name in ("Apex Hunter", "AH Car", "AH Laps", "AH Pedals", "AH Radar", "AH Brakes")
+          for name in ("Apex Hunter", "AH Car", "AH Laps", "AH Pedals", "AH Radar", "AH Brakes", "AH Pace")
           for state in ("ON", "OFF")]
 
 if __name__ == "__main__":

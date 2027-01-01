@@ -120,6 +120,9 @@ func watchParent(pid uint32) {
 // Original AC shared memory, not ACC. The physics page ends here after
 // localAngularVel[3]. Gear 0 / 1 / 2 in AC means reverse / neutral / first.
 func readDynamics(dst *Sensors, p, s, g pageData) {
+	if len(g) >= 272 {
+		dst.Flag = g.i(268)
+	}
 	dst.Gear = p.i(16) - 1
 	dst.RPM = p.i(20)
 	dst.MaxRPM = s.i(412)

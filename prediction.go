@@ -67,13 +67,14 @@ func (c *Coach) forecast(z Zone) (float64, bool) {
 }
 
 type Guide struct {
+	Pace           Pace
 	Best           float64
 	Active         bool
 	Countdown, Tip string
 }
 
 func (c *Coach) guide() Guide {
-	g := Guide{Countdown: "Learning best lap"}
+	g := Guide{Pace: c.pace(), Countdown: "Learning best lap"}
 	if c.Status != "Recording" || c.Invalid || c.InPit || len(c.record) == 0 || len(c.bestZones) == 0 {
 		return g
 	}

@@ -45,13 +45,13 @@ def simulate():
         Path(temp,'ApexCoach').mkdir()
         h=runpy.run_path('apps/python/ApexHunter/ApexHunter.py')
         h['acMain']('1')
-        data=dict(Guide=dict(Countdown="Z3   +12 m", Best=.83, Active=True, Tip="Fast zone  482 m  /  91% peak"),Status="LIVE",Address="192.168.1.24:8777",Lap="4",Delta="-0.24",
+        data=dict(Guide=dict(Pace=dict(Action="BRAKE",Detail="Ref 178 km/h   +6",Strip="RRRRRRYYYGGG"),Countdown="Z3   +12 m", Best=.83, Active=True, Tip="Fast zone  482 m  /  91% peak"),Status="LIVE",Address="192.168.1.24:8777",Lap="4",Delta="-0.24",
                   Fuel="27.2", MaxRPM=8500, Range="10.4", Tyres="86 / 88    91 / 90",
                   Message="Zone 3. Try braking 4 metres later.",
                   Brake=dict(Zone=3,Kind="early",Text="8 m EARLY"))
         Path(h['HUD']).write_text(json.dumps(data))
         h['acUpdate'](.25)
-        assert len(windows)==6 and len(Path(h['TRAFFIC']).read_text().splitlines())==6
+        assert len(windows)==7 and len(Path(h['TRAFFIC']).read_text().splitlines())==6
         assert h['labels']['proximity']['setText']==('LEFT',)
         assert h['labels']['current']['setText']==('1:03.821',)
         assert h['labels']['timing']['setText']==('8 m EARLY',)
@@ -63,6 +63,7 @@ def simulate():
                 ac.glColor4f=lambda *c:colors.append(c)
                 ac.glQuad=lambda *q:w['shapes'].append((q,colors[-1]))
                 w['addRenderCallback'][0](.016)
+        assert len(windows['AH Pace']['shapes'])==12
         assert len(windows['AH Brakes']['shapes'])==2
         assert h['labels']['steering']['setText']==('-32%',)
         assert len(windows['AH Radar']['shapes'])==12
@@ -89,13 +90,13 @@ if __name__=='__main__':
     windows=simulate()
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
-        page=browser.new_page(viewport=dict(width=838,height=988))
+        page=browser.new_page(viewport=dict(width=838,height=1110))
         page.set_content('''<style>body{margin:0;background:radial-gradient(ellipse at 40% 5%,#2c3e45,#11191e);color:white;font:16px Arial}
         main,section{display:flex;gap:24px;justify-content:center}section{flex-direction:column;align-items:center}
         header,footer{text-align:center;font: bold 12px Arial;color:#c1fb61;letter-spacing:2px;margin:28px auto}
         footer{font:14px Arial;letter-spacing:0;color:#bfced6}</style>
         <header>APEX HUNTER　 /　 IN-GAME WINDOWS</header><main><section>'''
-        +render(windows['Apex Hunter'])+render(windows['AH Brakes'])+render(windows['AH Radar'])+'</section><section>'
+        +render(windows['Apex Hunter'])+render(windows['AH Pace'])+render(windows['AH Brakes'])+render(windows['AH Radar'])+'</section><section>'
         +''.join(render(windows['AH '+name]) for name in ['Car','Laps','Pedals'])
         +'</section></main><footer>Simulated layout　 /　 Sample telemetry　 /　 Each panel moves and closes independently</footer>')
         page.screenshot(path='docs/screens/Panels.png')
